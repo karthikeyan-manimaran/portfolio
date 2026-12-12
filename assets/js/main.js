@@ -9,6 +9,20 @@ const menu=$('#menu'),burger=$('#burger');
 if(burger){burger.addEventListener('click',()=>{const open=menu.classList.toggle('hidden')===false;burger.setAttribute('aria-expanded',open)})}
 $$('#menu a').forEach(a=>a.addEventListener('click',()=>menu&&menu.classList.add('hidden')));
 
+/* ---------- dark / light mode (choice saved in localStorage; the <head> script applies it before paint) ---------- */
+const root=document.documentElement,tbtn=$('#theme-toggle'),tmeta=$('meta[name="theme-color"]');
+const syncTheme=()=>{const light=root.dataset.theme==='light',l=light?'Switch to dark mode':'Switch to light mode';
+  if(tbtn){tbtn.setAttribute('aria-label',l);tbtn.title=l;tbtn.setAttribute('aria-pressed',light)}
+  if(tmeta)tmeta.content=light?'#F5F4F3':'#080808'};
+syncTheme();
+if(tbtn)tbtn.addEventListener('click',()=>{
+  const light=root.dataset.theme!=='light';
+  root.classList.add('theme-anim');
+  if(light)root.dataset.theme='light';else delete root.dataset.theme;
+  try{localStorage.setItem('theme',light?'light':'dark')}catch(e){}
+  syncTheme();setTimeout(()=>root.classList.remove('theme-anim'),450);
+});
+
 /* ---------- nav glass gets denser after scrolling ---------- */
 const nav=$('#navbar');
 if(nav){const f=()=>nav.classList.toggle('bg-void/80',scrollY>40);addEventListener('scroll',f,{passive:true});f()}
@@ -78,7 +92,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove(
 
 /* ---------- scroll rail: ice-blue line with a tiny UGV riding it ---------- */
 const rail=document.createElement('div');rail.className='rail';rail.setAttribute('aria-hidden','true');
-rail.innerHTML=`<div class="f"></div><svg class="r" viewBox="0 0 24 13" fill="none"><rect x="3" y="2" width="18" height="6" rx="1.5" fill="#14171b" stroke="#a8c7ff" stroke-width="1.2"/><circle cx="7" cy="10" r="2.4" fill="#050607" stroke="#eef1f3" stroke-width="1.2"/><circle cx="17" cy="10" r="2.4" fill="#050607" stroke="#eef1f3" stroke-width="1.2"/></svg>`;
+rail.innerHTML=`<div class="f"></div><svg class="r" viewBox="0 0 24 13" fill="none"><rect x="3" y="2" width="18" height="6" rx="1.5" fill="rgb(var(--raise))" stroke="rgb(var(--ice))" stroke-width="1.2"/><circle cx="7" cy="10" r="2.4" fill="rgb(var(--void))" stroke="rgb(var(--fg))" stroke-width="1.2"/><circle cx="17" cy="10" r="2.4" fill="rgb(var(--void))" stroke="rgb(var(--fg))" stroke-width="1.2"/></svg>`;
 document.body.appendChild(rail);
 const fill=$('.f',rail),rov=$('.r',rail);let tick=false;
 const upd=()=>{tick=false;const h=document.documentElement.scrollHeight-innerHeight,p=h>0?Math.min(1,scrollY/h):0;fill.style.width=(p*100)+'%';rov.style.left=(p*100)+'%'};

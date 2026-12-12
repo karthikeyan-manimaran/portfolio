@@ -9,8 +9,8 @@ def arrow(d,cls='l',marker=True,extra=''):
     return f'<path d="{d}" class="{cls}" {m} {extra}/>'
 
 DEFS='''<defs>
-<marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="#a8c7ff"/></marker>
-<marker id="ahd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="#ff8d8d"/></marker>
+<marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="rgb(var(--ice))"/></marker>
+<marker id="ahd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="rgb(var(--bad))"/></marker>
 </defs>'''
 
 # ---------- shared: multi-line subtitles use "|" ----------
@@ -81,17 +81,17 @@ ema=[1-0.25**(k+1) for k in range(n)]
 grid=''.join(f'<line x1="{px(t):.1f}" y1="{Y0}" x2="{px(t):.1f}" y2="{Y1}" class="gr"/><text x="{px(t):.1f}" y="{Y1+16}" class="s" text-anchor="middle">{t}</text>' for t in range(0,401,100))
 grid+=''.join(f'<line x1="{X0}" y1="{py(v):.1f}" x2="{X1}" y2="{py(v):.1f}" class="gr"/><text x="{X0-8}" y="{py(v)+3:.1f}" class="s" text-anchor="end">{v:g}</text>' for v in (0,0.5,1))
 lat=f'''{grid}
-<line x1="{X0}" y1="{py(.9):.1f}" x2="{X1}" y2="{py(.9):.1f}" stroke="#a8c7ff" stroke-opacity=".35" stroke-dasharray="2 4"/><text x="{X1}" y="{py(.9)+13:.1f}" class="s hi" text-anchor="end">90 %</text>
-<path d="M{px(0):.1f} {py(0):.1f}H{px(step):.1f}V{py(1):.1f}H{px(400):.1f}" class="l" style="stroke:#8794a8;opacity:.6"/>
-<path d="{stair(ma)}" class="l" style="stroke:#7f9cc7;stroke-dasharray:6 4;stroke-width:1.8"/>
+<line x1="{X0}" y1="{py(.9):.1f}" x2="{X1}" y2="{py(.9):.1f}" stroke="rgb(var(--ice))" stroke-opacity=".35" stroke-dasharray="2 4"/><text x="{X1}" y="{py(.9)+13:.1f}" class="s hi" text-anchor="end">90 %</text>
+<path d="M{px(0):.1f} {py(0):.1f}H{px(step):.1f}V{py(1):.1f}H{px(400):.1f}" class="l" style="stroke:rgb(var(--dim));opacity:.6"/>
+<path d="{stair(ma)}" class="l" style="stroke:rgb(var(--steel));stroke-dasharray:6 4;stroke-width:1.8"/>
 <path d="{stair(ema)}" class="l la" style="stroke-width:2.6"/>
 <text x="{X0+4}" y="{Y1+34}" class="s">time (ms) at 50 Hz</text>
-<g transform="translate({px(228):.1f} {py(0.46):.1f})"><circle cx="-10" cy="-4" r="4" fill="#7f9cc7"/><text class="t" style="fill:#7f9cc7">10-sample average</text><text y="14" class="s">avg delay 90 ms</text></g>
-<g transform="translate({px(176):.1f} {py(0.17):.1f})"><circle cx="-10" cy="-4" r="4" fill="#a8c7ff"/><text class="t" style="fill:#a8c7ff">EMA · α = 0.75</text><text y="14" class="s">avg delay 6.7 ms</text><text y="26" class="s">90 % in 2 samples</text></g>
+<g transform="translate({px(228):.1f} {py(0.46):.1f})"><circle cx="-10" cy="-4" r="4" fill="rgb(var(--steel))"/><text class="t" style="fill:rgb(var(--steel))">10-sample average</text><text y="14" class="s">avg delay 90 ms</text></g>
+<g transform="translate({px(176):.1f} {py(0.17):.1f})"><circle cx="-10" cy="-4" r="4" fill="rgb(var(--ice))"/><text class="t" style="fill:rgb(var(--ice))">EMA · α = 0.75</text><text y="14" class="s">avg delay 6.7 ms</text><text y="26" class="s">90 % in 2 samples</text></g>
 <text x="{px(step)-8:.1f}" y="{py(1)+14:.1f}" class="s" text-anchor="end">input step</text>'''
 
 # ---------- 4. flight phases ----------
-FS='#ff8d8d'
+FS='#FF6B6B'
 BW=90;XS=[10,173,337,500]
 def gx(i): return XS[i]+BW+2, XS[i+1]-2          # arrow x-range in gap i
 def gc(i): return (XS[i]+BW+XS[i+1])/2            # gap centre
@@ -167,14 +167,14 @@ def chart_m():
     g = ''.join(f'<line x1="{px(t):.1f}" y1="{Y0}" x2="{px(t):.1f}" y2="{Y1}" class="gr"/><text x="{px(t):.1f}" y="{Y1+15}" class="s" text-anchor="middle">{t}</text>' for t in range(0, 401, 100))
     g += ''.join(f'<line x1="{X0}" y1="{py(v):.1f}" x2="{X1}" y2="{py(v):.1f}" class="gr"/><text x="{X0-6}" y="{py(v)+3:.1f}" class="s" text-anchor="end">{v:g}</text>' for v in (0, 0.5, 1))
     return DEFS + f"""{g}
-<line x1="{X0}" y1="{py(.9):.1f}" x2="{X1}" y2="{py(.9):.1f}" stroke="#a8c7ff" stroke-opacity=".35" stroke-dasharray="2 4"/><text x="{X1}" y="{py(.9)+13:.1f}" class="s hi" text-anchor="end">90 %</text>
-<path d="M{px(0):.1f} {py(0):.1f}H{px(60):.1f}V{py(1):.1f}H{px(400):.1f}" class="l" style="stroke:#8794a8;opacity:.6"/>
-<path d="{stair(ma)}" class="l" style="stroke:#7f9cc7;stroke-dasharray:6 4;stroke-width:1.8"/>
+<line x1="{X0}" y1="{py(.9):.1f}" x2="{X1}" y2="{py(.9):.1f}" stroke="rgb(var(--ice))" stroke-opacity=".35" stroke-dasharray="2 4"/><text x="{X1}" y="{py(.9)+13:.1f}" class="s hi" text-anchor="end">90 %</text>
+<path d="M{px(0):.1f} {py(0):.1f}H{px(60):.1f}V{py(1):.1f}H{px(400):.1f}" class="l" style="stroke:rgb(var(--dim));opacity:.6"/>
+<path d="{stair(ma)}" class="l" style="stroke:rgb(var(--steel));stroke-dasharray:6 4;stroke-width:1.8"/>
 <path d="{stair(ema)}" class="l la" style="stroke-width:2.6"/>
 <text x="{X0}" y="{Y1+32}" class="s">time (ms) at 50 Hz</text>
 <line x1="8" y1="252" x2="30" y2="252" class="l la" style="stroke-width:2.6"/><text x="38" y="256" class="t">EMA · α = 0.75</text><text x="38" y="271" class="s">avg delay 6.7 ms · 90 % in 2 samples</text>
-<line x1="8" y1="296" x2="30" y2="296" class="l" style="stroke:#7f9cc7;stroke-dasharray:6 4;stroke-width:1.8"/><text x="38" y="300" class="t" style="fill:#7f9cc7">10-sample average</text><text x="38" y="315" class="s">avg delay 90 ms</text>
-<line x1="8" y1="340" x2="30" y2="340" class="l" style="stroke:#8794a8;opacity:.7"/><text x="38" y="344" class="t" style="fill:#8794a8">input step</text>"""
+<line x1="8" y1="296" x2="30" y2="296" class="l" style="stroke:rgb(var(--steel));stroke-dasharray:6 4;stroke-width:1.8"/><text x="38" y="300" class="t" style="fill:rgb(var(--steel))">10-sample average</text><text x="38" y="315" class="s">avg delay 90 ms</text>
+<line x1="8" y1="340" x2="30" y2="340" class="l" style="stroke:rgb(var(--dim));opacity:.7"/><text x="38" y="344" class="t" style="fill:rgb(var(--dim))">input step</text>"""
 
 
 m_lat = chart_m()

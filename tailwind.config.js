@@ -1,16 +1,21 @@
-/** Tailwind config — "Night Flight" theme: slate stage · ice-blue signal · wide display type */
+/** Tailwind config — "Night Flight" theme: obsidian stage · crimson signal · chrome silver · wide display type */
 module.exports = {
   content: ['./index.html', './projects.html', './assets/js/**/*.js'],
   theme: {
     extend: {
       colors: {
-        void: '#080b10',     // page — blue-black
-        surface: '#0c1119',  // sections / panels
-        raise: '#121925',    // cards
-        fg: '#e8eef6',       // text
-        dim: '#8794a8',      // secondary text (blue-grey)
-        ice: '#a8c7ff',      // signal accent (cool ice blue)
-        steel: '#7f9cc7',    // secondary accent (simulation, diagrams)
+        // Obsidian Black · Chrome Silver · Laser Crimson Red. Values live in CSS variables (src/input.css)
+        // so the whole site can switch between dark and light mode.
+        void: 'rgb(var(--void) / <alpha-value>)',       // page
+        surface: 'rgb(var(--surface) / <alpha-value>)', // sections / panels
+        raise: 'rgb(var(--raise) / <alpha-value>)',     // cards
+        fg: 'rgb(var(--fg) / <alpha-value>)',           // text
+        dim: 'rgb(var(--dim) / <alpha-value>)',         // secondary text
+        ice: 'rgb(var(--ice) / <alpha-value>)',         // accent: laser red #FF3B36 in dark mode, Crimson #D41514 in light mode
+        steel: 'rgb(var(--steel) / <alpha-value>)',     // secondary accent: Chrome Silver (simulation, diagrams)
+        ink: 'rgb(var(--ink) / <alpha-value>)',         // hairlines and faint fills (white in dark, charcoal in light)
+        cta: 'rgb(var(--cta) / <alpha-value>)',         // Laser Crimson button fill, both modes
+        oncta: 'rgb(var(--oncta) / <alpha-value>)',     // text on the Crimson fill (white, 5.4:1)
       },
       fontFamily: {
         display: ['Unbounded', 'system-ui', 'sans-serif'],
