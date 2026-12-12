@@ -58,8 +58,29 @@ if(stage&&!reduce&&matchMedia('(pointer:fine)').matches){
   stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();tx=(e.clientX-r.left)/r.width-.5;ty=(e.clientY-r.top)/r.height-.5;if(!raf)raf=requestAnimationFrame(step)});
   stage.addEventListener('pointerleave',()=>{tx=0;ty=0;if(!raf)raf=requestAnimationFrame(step)});
   function step(){cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;
-    layers.forEach(l=>{const d=+l.dataset.depth;l.style.transform=`translate3d(${cx*d}px,${cy*d}px,0)`});
+    layers.forEach(l=>{const d=+l.dataset.depth,rot=d>0?` rotateX(${(-cy*14).toFixed(2)}deg) rotateY(${(cx*18).toFixed(2)}deg)`:'';l.style.transform=`translate3d(${cx*d}px,${cy*d}px,0)${rot}`});
     raf=(Math.abs(tx-cx)+Math.abs(ty-cy)>.001)?requestAnimationFrame(step):0}
+}
+
+/* ---------- 3D tilt on project cards and gallery shots, magnetic buttons ---------- */
+if(!reduce&&matchMedia('(pointer:fine)').matches){
+  let cur=null,mag=null;
+  const reset=el=>{el.classList.remove('tilting');el.style.removeProperty('--rx');el.style.removeProperty('--ry')};
+  document.addEventListener('pointermove',e=>{
+    const t=e.target.closest?e.target:null;
+    const c=t&&t.closest('.pcard,.shot');
+    const el=c?(c.classList.contains('pcard')?c.firstElementChild:c):null;
+    if(cur&&cur!==el)reset(cur);cur=el;
+    if(el){const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      el.classList.add('tilting');
+      el.style.setProperty('--ry',((x-.5)*12).toFixed(2)+'deg');el.style.setProperty('--rx',((.5-y)*10).toFixed(2)+'deg');
+      el.style.setProperty('--gx',(x*100).toFixed(1)+'%');el.style.setProperty('--gy',(y*100).toFixed(1)+'%')}
+    const b=t&&t.closest('.btn');
+    if(mag&&mag!==b){mag.style.transform='';mag=null}
+    if(b&&!b.closest('.drawer,.lb')){const r=b.getBoundingClientRect();mag=b;
+      b.style.transform=`translate(${((e.clientX-r.left)/r.width-.5)*10}px,${((e.clientY-r.top)/r.height-.5)*8}px)`}
+  },{passive:true});
+  document.documentElement.addEventListener('pointerleave',()=>{if(cur)reset(cur);cur=null;if(mag){mag.style.transform='';mag=null}});
 }
 
 /* ---------- videos ---------- */

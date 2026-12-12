@@ -2,14 +2,16 @@
   "name": "karthikeyan-portfolio",
   "version": "2.0.0",
   "private": true,
-  "description": "Static portfolio. Tailwind CSS is compiled to assets/css/tw.css \u2014 run `npm run build` after editing classes.",
+  "description": "Static portfolio. Tailwind CSS is compiled to assets/css/tw.css and src/world.js is bundled to assets/js/world.js — run `npm run build` after editing classes.",
   "scripts": {
     "start": "http-server . -p 8080 -c-1 -o",
-    "build": "tailwindcss -c tailwind.config.js -i src/input.css -o assets/css/tw.css --minify && node scripts/stamp.js",
+    "build": "esbuild src/world.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=assets/js/world.js && tailwindcss -c tailwind.config.js -i src/input.css -o assets/css/tw.css --minify && node scripts/stamp.js",
     "watch": "tailwindcss -c tailwind.config.js -i src/input.css -o assets/css/tw.css --watch"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "http-server": "^14.1.1",
-    "tailwindcss": "3.4.17"
+    "tailwindcss": "3.4.17",
+    "three": "^0.187.0"
   }
 }
