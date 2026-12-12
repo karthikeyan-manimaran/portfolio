@@ -6,8 +6,8 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- mobile nav ---------- */
 const menu=$('#menu'),burger=$('#burger');
-if(burger){burger.addEventListener('click',()=>{const open=menu.classList.toggle('hidden')===false;burger.setAttribute('aria-expanded',open)})}
-$$('#menu a').forEach(a=>a.addEventListener('click',()=>menu&&menu.classList.add('hidden')));
+if(burger){burger.addEventListener('click',()=>{const open=menu.classList.toggle('hidden')===false;burger.setAttribute('aria-expanded',open);document.body.style.overflow=open?'hidden':''})}
+$$('#menu a').forEach(a=>a.addEventListener('click',()=>{if(menu)menu.classList.add('hidden');if(burger)burger.setAttribute('aria-expanded',false);document.body.style.overflow=''}));
 
 /* ---------- dark / light mode (choice saved in localStorage; the <head> script applies it before paint) ---------- */
 const root=document.documentElement,tbtn=$('#theme-toggle'),tmeta=$('meta[name="theme-color"]');
@@ -25,7 +25,7 @@ if(tbtn)tbtn.addEventListener('click',()=>{
 
 /* ---------- nav glass gets denser after scrolling ---------- */
 const nav=$('#navbar');
-if(nav){const f=()=>nav.classList.toggle('bg-void/80',scrollY>40);addEventListener('scroll',f,{passive:true});f()}
+if(nav){const f=()=>nav.classList.toggle('scrolled',scrollY>40);addEventListener('scroll',f,{passive:true});f()}
 
 /* ---------- reveal on scroll ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}}),{threshold:.08});

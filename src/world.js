@@ -277,8 +277,8 @@ const SHOTS = {
   terrain:     { pos: V(0.01, 78, 14), look: V(0, 0, -10), fov: 48, veil: 0.5, shift: 0.18, scan: 1.6, name: 'Survey · top-down' },
   demos:       { pos: V(0, 3.8, 14),  look: V(0, 1, -14),  fov: 52, veil: 0.6, shift: 0,    scan: 1, name: 'Chase cam' },
   projects:    { pos: V(34, 32, 36),  look: V(0, -2, -24), fov: 46, veil: 0.66, shift: 0,   scan: 1.3, name: 'Wide survey' },
-  recognition: { pos: V(19, 3, -9),  look: V(0, -0.8, 0), fov: 38, veil: 0.64, shift: 0.34, scan: 0.8, name: 'Low pass' },
-  contact:     { pos: V(2, 1.6, -15), look: V(0, 1.2, 0), fov: 38, veil: 0.36, shift: 0.28, scan: 1, name: 'Hover · return' },
+  recognition: { pos: V(19, 3, -9),  look: V(0, -3.2, 0), fov: 38, veil: 0.64, shift: 0.38, scan: 0.8, name: 'Low pass' },
+  contact:     { pos: V(2, 1.6, -15), look: V(0, -3.4, 0), fov: 38, veil: 0.42, shift: -0.26, scan: 1, name: 'Hover · return' },
 };
 const sections = [...document.querySelectorAll('[data-bg]')];
 const shotFor = (el) => SHOTS[el.dataset.bg] || SHOTS.projects;
@@ -434,6 +434,7 @@ function update(dt) {
   hudT += dt; pts += dt * 41000;
   if (hudT > 0.12 || first) {
     hudT = 0;
+    hud.classList.toggle('top', scrollY < innerHeight * 0.6);
     hk.name.textContent = s.name;
     hk.alt.textContent = 'ALT ' + ((st.alt - height(x, st.z)) * 0.6).toFixed(1) + ' m';
     hk.spd.textContent = 'SPD ' + (SPEED * 0.6).toFixed(1) + ' m/s';

@@ -9,16 +9,33 @@
 <meta property="og:description" content="A quadrotor that tilts its thrust to land on slopes, a UAV–UGV team that plans from the air, GPS-denied SLAM — built on real hardware."/>
 <meta property="og:type" content="website"/>
 <meta property="og:image" content="assets/img/og-cover.jpg"/>
-<script>try{var q=new URLSearchParams(location.search).get('theme');if(q==='light'||q==='dark')localStorage.setItem('theme',q);if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<script>try{var q=new URLSearchParams(location.search).get('theme');if(q==='light'||q==='dark')localStorage.setItem('theme',q);if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light';if(sessionStorage.getItem('booted')||/noboot/.test(location.search)||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('booted')}catch(e){}</script>
 <meta name="theme-color" content="#080808"/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23D41514'/%3E%3Cpath d='M9 9l14 14M23 9 9 23' stroke='%23080808' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link rel="preload" as="image" href="assets/img/capstone/drone-cutout.webp" type="image/webp"/>
-<link rel="stylesheet" href="assets/css/tw.css?v=3ec95396"/>
+<link rel="stylesheet" href="assets/css/tw.css?v=886a1c54"/>
 </head>
 <body>
+<!-- pre-flight boot sequence (skipped after the first visit in a session; CSS hides it on its own if JS never runs) -->
+<div id="boot" aria-hidden="true">
+  <div class="boot-in">
+    <p class="boot-tag">KM-UAV · pre-flight check</p>
+    <ol class="boot-list">
+      <li><span>IMU calibration</span><b>OK</b></li>
+      <li><span>GPS</span><b>3D FIX · 14 SAT</b></li>
+      <li><span>Telemetry link</span><b>4 MS</b></li>
+      <li><span>Pan-tilt servos ×8</span><b>CENTRED</b></li>
+      <li><span>Failsafe</span><b>ARMED</b></li>
+    </ol>
+    <div class="boot-bar"><i></i></div>
+    <p class="boot-go">Cleared for takeoff</p>
+  </div>
+  <div class="boot-shutter top"></div><div class="boot-shutter bot"></div>
+</div>
+
 <div id="bgfx" aria-hidden="true">
   <div class="fx obj" data-k="about" style="background-image:url(assets/img/bg/about.webp);--o:.26;--w:1400px"></div>
   <div class="fx obj" data-k="capstone" style="background-image:url(assets/img/bg/capstone.webp);--o:.27;--w:1300px"></div>
@@ -30,56 +47,62 @@
 </div>
 
 <!-- ============ TOP BAR ============ -->
-<header id="navbar" class="fixed inset-x-0 top-0 z-[300] border-b border-ink/10 bg-void/60 backdrop-blur-md transition-colors duration-300">
-  <div class="wrap flex h-16 items-center justify-between">
-    <a href="#top" class="font-display text-[12px] font-semibold uppercase tracking-[.1em]" aria-label="Home">Karthikeyan Manimaran</a>
-    <nav class="hidden items-center gap-8 lg:flex" aria-label="Primary">
-      <a data-nav="about" href="#about" class="text-[13px] font-semibold text-dim transition hover:text-fg">About</a>
-      <a data-nav="capstone" href="#capstone" class="text-[13px] font-semibold text-dim transition hover:text-fg">Capstone</a>
-      <a data-nav="experience" href="#experience" class="text-[13px] font-semibold text-dim transition hover:text-fg">Experience</a>
-      <a data-nav="demos" href="#demos" class="text-[13px] font-semibold text-dim transition hover:text-fg">Demos</a>
-      <a href="projects.html" class="text-[13px] font-semibold text-dim transition hover:text-fg">Projects</a>
-      <a data-nav="contact" href="#contact" class="text-[13px] font-semibold text-dim transition hover:text-fg">Contact</a>
+<header id="navbar" class="fixed inset-x-0 top-0 z-[300] transition-colors duration-300">
+  <div class="wrap flex h-16 items-center justify-between gap-6 lg:h-20">
+    <a href="#top" class="brand" aria-label="Karthikeyan Manimaran, home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30"><circle cx="16" cy="16" r="15" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M9 9l14 14M23 9 9 23" stroke="rgb(var(--ice))" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="23" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="23" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span>
+      <span class="brand-name">Karthikeyan<br/>Manimaran</span>
+    </a>
+    <nav class="navpill hidden lg:flex" aria-label="Primary">
+      <a data-nav="about" href="#about">Profile</a>
+      <a data-nav="capstone" href="#capstone">Capstone</a>
+      <a data-nav="experience" href="#experience">Flight log</a>
+      <a data-nav="demos" href="#demos">Demos</a>
+      <a data-nav="projects" href="#projects">Hangar</a>
+      <a data-nav="recognition" href="#recognition">Honours</a>
+      <span class="navpill-glow" aria-hidden="true"></span>
     </nav>
-    <div class="flex items-center gap-5">
+    <div class="flex items-center gap-3">
       <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch to light mode" title="Switch to light mode">
         <svg class="i-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="i-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
-      <a href="assets/docs/Karthikeyan_Manimaran_CV.pdf" target="_blank" rel="noopener" class="link hidden sm:inline-flex">Résumé ↓</a>
-      <button id="burger" class="font-mono text-[11px] uppercase tracking-[.16em] lg:hidden" aria-label="Menu" aria-expanded="false">Menu</button>
+      <a href="assets/docs/Karthikeyan_Manimaran_CV.pdf" target="_blank" rel="noopener" class="hidden font-mono text-[11px] uppercase tracking-[.16em] text-dim transition hover:text-ice md:inline">Résumé ↓</a>
+      <a href="#contact" class="btn btn-ice hidden !px-5 !py-2.5 sm:inline-flex">Let's talk</a>
+      <button id="burger" class="burger lg:hidden" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
     </div>
   </div>
-  <div id="menu" class="hidden border-t border-ink/10 bg-void lg:hidden">
-    <div class="wrap flex flex-col gap-4 py-5 text-[15px] font-semibold">
-      <a href="#about">About</a><a href="#capstone">Capstone</a><a href="#experience">Experience</a><a href="#demos">Demos</a><a href="projects.html">Projects</a><a href="#contact">Contact</a>
-      <a href="assets/docs/Karthikeyan_Manimaran_CV.pdf" target="_blank" rel="noopener" class="text-ice">Résumé ↓</a>
-    </div>
+  <div id="menu" class="hidden lg:hidden">
+    <nav class="menu-in wrap" aria-label="Mobile">
+      <a href="#about"><small>01</small>Profile</a><a href="#capstone"><small>02</small>Capstone</a><a href="#experience"><small>03</small>Flight log</a><a href="#demos"><small>04</small>Demos</a><a href="#projects"><small>05</small>Hangar</a><a href="#recognition"><small>06</small>Honours</a><a href="#contact"><small>07</small>Contact</a>
+      <p class="mt-8 flex gap-6 font-mono text-[11px] uppercase tracking-[.16em]"><a class="!text-[11px] text-ice" href="assets/docs/Karthikeyan_Manimaran_CV.pdf" target="_blank" rel="noopener">Résumé ↓</a><a class="!text-[11px] text-dim" href="projects.html">All projects →</a></p>
+    </nav>
   </div>
 </header>
 
 <main>
 <!-- ============ HERO ============ -->
-<section id="top" data-bg="none" class="relative overflow-hidden">
-  <div id="stage" class="relative flex flex-col pt-28">
+<section id="top" data-bg="none" data-wp="Home" class="relative overflow-hidden">
+  <div id="stage" class="relative flex flex-col pt-24 lg:pt-28">
     <div class="stage-grid pointer-events-none absolute inset-0"></div>
     <div class="beam pointer-events-none absolute left-1/2 top-0 h-[80%] w-[110vw] -translate-x-1/2 md:w-[70vw]"></div>
     <div class="fog pointer-events-none absolute inset-0"></div>
     <div class="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-void to-transparent"></div>
 
-    <div class="pointer-events-none absolute left-6 top-1/2 hidden -translate-y-1/2 xl:block">
-      <p class="origin-center -rotate-90 whitespace-nowrap font-mono text-[10px] uppercase tracking-[.4em] text-ink/30">Scan · Plan · Fly · <span class="text-ice/70">Drive</span></p>
+    <div class="wrap relative z-[1] hidden items-start justify-between font-mono text-[10px] uppercase leading-relaxed tracking-[.18em] text-dim md:flex">
+      <p class="animate-rise">13.08° N · 80.27° E<br/><span class="text-fg">Chennai, India</span></p>
+      <p class="animate-rise text-right [animation-delay:.08s]">Mission log · 2026<br/><span class="text-ice">● Live</span> <span class="text-fg">— open to roles</span></p>
     </div>
 
-    <div class="wrap relative z-[1] text-center">
+    <div class="wrap relative z-[1] mt-6 text-center md:mt-2">
       <p class="animate-rise font-mono text-[11px] uppercase tracking-[.3em] text-dim">UAV <span class="text-ice">·</span> UGV <span class="text-ice">·</span> Autonomy</p>
-      <h1 class="mt-5 font-display font-extrabold uppercase leading-[.88] tracking-[-.035em]">
-        <span class="block animate-rise whitespace-nowrap text-[calc((100vw-2.5rem)/9.5)] [animation-delay:.14s] lg:text-[min(8.4vw,7.8rem)]">Karthikeyan</span>
-        <span class="name-ghost block animate-rise whitespace-nowrap text-[calc((100vw-2.5rem)/9.5)] [animation-delay:.22s] lg:text-[min(8.4vw,7.8rem)]" data-depth="-14">Manimaran</span>
+      <h1 class="hero-name mt-5 font-display font-extrabold uppercase leading-[.88] tracking-[-.035em]" aria-label="Karthikeyan Manimaran">
+        <span class="split-chars block whitespace-nowrap text-[calc((100vw-2.5rem)/9.5)] lg:text-[min(8.4vw,7.8rem)]" aria-hidden="true">Karthikeyan</span>
+        <span class="name-ghost ghost-in block whitespace-nowrap text-[calc((100vw-2.5rem)/9.5)] lg:text-[min(8.4vw,7.8rem)]" data-depth="-14" aria-hidden="true">Manimaran</span>
       </h1>
     </div>
 
-    <figure class="relative z-[2] mx-auto -mt-[3.9vw] w-[min(820px,96vw)] animate-rise [animation-delay:.35s]">
+    <figure id="takeoff" class="relative z-[2] mx-auto -mt-[3.9vw] w-[min(820px,96vw)] animate-rise [animation-delay:.35s]">
       <div data-depth="22" class="will-change-transform">
         <div class="relative animate-hover">
           <img src="assets/img/capstone/drone-cutout.webp" width="1318" height="574" alt="Karthikeyan's adaptive tilt-motor quadrotor: four pan-tilt motor mounts, Pixhawk 6C Mini and Raspberry Pi 5" class="hero-drone w-full select-none drop-shadow-[0_30px_60px_rgba(0,0,0,.85)] [filter:drop-shadow(0_0_28px_rgba(212,21,20,.22))_drop-shadow(0_30px_50px_rgba(0,0,0,.8))]" draggable="false"/>
@@ -92,13 +115,20 @@
       <figcaption class="sr-only">Final-year capstone — adaptive takeoff and landing multirotor</figcaption>
     </figure>
 
-    <div class="wrap relative z-[3] -mt-2 grid gap-8 pb-8 pt-0 md:grid-cols-[1fr_auto_1fr] md:items-end lg:mt-2 lg:pt-4">
-      <p class="animate-rise text-[.95rem] leading-relaxed text-dim [animation-delay:.45s] md:max-w-xs">Final-year B.Tech (AI &amp; Robotics) at <span class="font-semibold text-fg">VIT Chennai</span> · robotics intern at <span class="font-semibold text-fg">IIT Tirupati</span>. I take PX4 / ROS&nbsp;2 pipelines from simulation onto real drones.</p>
+    <div class="wrap relative z-[3] -mt-2 grid gap-8 pb-10 pt-0 md:grid-cols-[1fr_auto_1fr] md:items-end lg:mt-2 lg:pt-4">
+      <div class="animate-rise [animation-delay:.45s] md:max-w-xs">
+        <p class="font-mono text-[10px] uppercase tracking-[.2em] text-dim">I build <span class="text-ice">→</span></p>
+        <p class="mt-2 font-display text-[1.05rem] font-semibold leading-snug"><span class="scramble" data-words="UAV systems integration|PX4 / ROS 2 autonomy|air–ground robot teams|GPS-denied SLAM|sim-to-real flight code">UAV systems integration</span></p>
+        <p class="mt-3 text-[.92rem] leading-relaxed text-dim">Final-year B.Tech (AI &amp; Robotics) at <span class="font-semibold text-fg">VIT Chennai</span> · robotics intern at <span class="font-semibold text-fg">IIT Tirupati</span>.</p>
+      </div>
       <div class="flex animate-rise flex-wrap items-center gap-6 [animation-delay:.5s] md:justify-center">
         <a href="#capstone" class="btn btn-ice">Explore the build →</a>
         <a href="projects.html" class="link">All 17 projects →</a>
       </div>
-      <p class="animate-rise font-mono text-[10px] uppercase leading-relaxed tracking-[.16em] text-dim [animation-delay:.55s] md:text-right"><span class="mr-2 inline-block h-1.5 w-1.5 animate-blink rounded-full bg-ice align-middle"></span>Open to UAV integration<br/>&amp; R&amp;D roles</p>
+      <a href="#about" class="scroll-cue animate-rise [animation-delay:.55s] md:justify-self-end" aria-label="Scroll to the profile">
+        <span class="scroll-cue-alt" aria-hidden="true"><i></i></span>
+        <span>Scroll to<br/>take off</span>
+      </a>
     </div>
   </div>
 
@@ -115,100 +145,178 @@
   </div>
 </section>
 
-<!-- ============ ABOUT ============ -->
-<section id="about" data-bg="about" class="py-24 lg:py-32">
+<!-- ============ PROFILE ============ -->
+<section id="about" data-bg="about" data-wp="Profile" class="sec">
   <div class="wrap">
-    <p class="sec-label reveal"><span>01</span> About</p>
-    <div class="mt-12 grid gap-14 lg:grid-cols-12">
-      <div class="reveal lg:col-span-7">
-        <p class="text-[clamp(1.3rem,2.3vw,1.95rem)] font-semibold leading-[1.32] tracking-[-.015em]">
-          I'm a final-year B.Tech student in AI &amp; Robotics. <span class="text-dim">I bring flight software out of simulation and onto real airframes —</span> <span class="text-ice">Pixhawk, Raspberry Pi and Jetson companions, MAVROS offboard control, staged bring-up and failsafes</span> <span class="text-dim">— and I test like an integrator: fault injection, flight-log analysis, written root causes.</span>
-        </p>
-        <p class="mt-8 max-w-xl leading-relaxed text-dim">Recognised by <span class="font-semibold text-fg">Larsen &amp; Toubro</span> with an internship offer after placing 1st at their sponsored Makeathon, and co-author of a 3rd-place paper at the DravidianLangTech 2026 workshop (ACL Anthology).</p>
-      </div>
-      <dl class="reveal d1 text-sm lg:col-span-5">
-        <div class="grid grid-cols-[104px_1fr] gap-4 border-t border-ink/10 py-4"><dt class="font-mono text-[10px] uppercase tracking-[.14em] text-dim">Now</dt><dd>Robotics &amp; Drone Technology Intern, IIT Tirupati</dd></div>
-        <div class="grid grid-cols-[104px_1fr] gap-4 border-t border-ink/10 py-4"><dt class="font-mono text-[10px] uppercase tracking-[.14em] text-dim">Education</dt><dd>B.Tech CSE (AI &amp; Robotics), VIT Chennai · 2023–27</dd></div>
-        <div class="grid grid-cols-[104px_1fr] gap-4 border-t border-ink/10 py-4"><dt class="font-mono text-[10px] uppercase tracking-[.14em] text-dim">Flight</dt><dd class="text-dim">PX4, ArduPilot, MAVROS, MAVLink, Pixhawk 6X / 6C, PID tuning</dd></div>
-        <div class="grid grid-cols-[104px_1fr] gap-4 border-t border-ink/10 py-4"><dt class="font-mono text-[10px] uppercase tracking-[.14em] text-dim">Compute</dt><dd class="text-dim">Raspberry Pi 5, Jetson Xavier NX, Orin Nano, ESP32</dd></div>
-        <div class="grid grid-cols-[104px_1fr] gap-4 border-t border-ink/10 py-4"><dt class="font-mono text-[10px] uppercase tracking-[.14em] text-dim">Autonomy</dt><dd class="text-dim">ROS 2, Nav2, RTAB-Map, slam_toolbox, A*, RealSense, LiDAR</dd></div>
-        <div class="grid grid-cols-[104px_1fr] gap-4 border-t border-ink/10 py-4"><dt class="font-mono text-[10px] uppercase tracking-[.14em] text-dim">AI / ML</dt><dd class="text-dim">SAC, DDPG, PyTorch, YOLO, SuperGlue</dd></div>
-        <div class="grid grid-cols-[104px_1fr] gap-4 border-y border-ink/10 py-4"><dt class="font-mono text-[10px] uppercase tracking-[.14em] text-dim">Code</dt><dd class="text-dim">Python, C++, Linux, Docker, Git</dd></div>
-      </dl>
-    </div>
-    <dl class="reveal mt-20 grid grid-cols-2 gap-y-10 md:grid-cols-4">
-      <div class="md:pr-8"><dd class="font-display text-[clamp(2.2rem,4vw,3.4rem)] font-semibold leading-none">16<span class="text-ice">+</span></dd><dt class="mt-3 font-mono text-[10px] uppercase tracking-[.14em] text-dim">systems built</dt></div>
-      <div class="md:border-l md:border-ink/10 md:px-8"><dd class="font-display text-[clamp(2.2rem,4vw,3.4rem)] font-semibold leading-none">8.11</dd><dt class="mt-3 font-mono text-[10px] uppercase tracking-[.14em] text-dim">CGPA</dt></div>
-      <div class="md:border-l md:border-ink/10 md:px-8"><dd class="font-display text-[clamp(2.2rem,4vw,3.4rem)] font-semibold leading-none">1<sup class="text-lg">st</sup></dd><dt class="mt-3 font-mono text-[10px] uppercase tracking-[.14em] text-dim">L&amp;T Makeathon · 40+ teams</dt></div>
-      <div class="md:border-l md:border-ink/10 md:pl-8"><dd class="font-display text-[clamp(2.2rem,4vw,3.4rem)] font-semibold leading-none">3<sup class="text-lg">rd</sup></dd><dt class="mt-3 font-mono text-[10px] uppercase tracking-[.14em] text-dim">ACL shared task</dt></div>
+    <header class="sec-head reveal"><span class="sec-num" aria-hidden="true">01</span><p class="sec-kicker"><b>01</b> Pilot profile</p></header>
+
+    <h2 class="sr-only">Pilot profile</h2>
+    <p class="scrub mt-10 max-w-[62rem] font-display text-[clamp(1.35rem,2.9vw,2.5rem)] font-medium leading-[1.28] tracking-[-.02em]">
+      I'm a final-year B.Tech student in AI &amp; Robotics. I bring flight software out of simulation and onto real airframes — <em>Pixhawk, Raspberry Pi and Jetson companions, MAVROS offboard control, staged bring-up and failsafes</em> — and I test like an integrator: fault injection, flight-log analysis, written root causes.
+    </p>
+    <p class="reveal mt-10 max-w-xl leading-relaxed text-dim">Recognised by <span class="font-semibold text-fg">Larsen &amp; Toubro</span> with an internship offer after placing 1st at their sponsored Makeathon, and co-author of a 3rd-place paper at the DravidianLangTech 2026 workshop (ACL Anthology).</p>
+
+    <!-- instrument panel -->
+    <dl class="gauges mt-20">
+      <div class="gauge reveal" style="--g:.82"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-track" cx="60" cy="60" r="52"/><circle class="g-val" cx="60" cy="60" r="52"/><g class="g-ticks"></g></svg>
+        <dd><span class="count" data-to="16">16</span><span class="text-ice">+</span></dd><dt>Systems built</dt></div>
+      <div class="gauge reveal d1" style="--g:.811"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-track" cx="60" cy="60" r="52"/><circle class="g-val" cx="60" cy="60" r="52"/><g class="g-ticks"></g></svg>
+        <dd><span class="count" data-to="8.11" data-dec="2">8.11</span></dd><dt>CGPA / 10</dt></div>
+      <div class="gauge reveal d2" style="--g:1"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-track" cx="60" cy="60" r="52"/><circle class="g-val" cx="60" cy="60" r="52"/><g class="g-ticks"></g></svg>
+        <dd><span class="count" data-to="1">1</span><sup>st</sup></dd><dt>L&amp;T Makeathon · 40+ teams</dt></div>
+      <div class="gauge reveal d3" style="--g:.66"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-track" cx="60" cy="60" r="52"/><circle class="g-val" cx="60" cy="60" r="52"/><g class="g-ticks"></g></svg>
+        <dd><span class="count" data-to="3">3</span><sup>rd</sup></dd><dt>ACL shared task</dt></div>
     </dl>
+
+    <!-- loadout: a 3D ring of spec panels -->
+    <div class="mt-24 flex flex-wrap items-end justify-between gap-4">
+      <h3 class="reveal font-display text-[clamp(1.4rem,2.4vw,2rem)] font-semibold tracking-[-.02em]">System loadout</h3>
+      <p class="reveal font-mono text-[10px] uppercase tracking-[.18em] text-dim"><span class="hidden lg:inline">Drag to rotate · </span>7 modules</p>
+    </div>
+    <div class="ring-stage reveal mt-8">
+      <div class="ring3d" role="list">
+        <article class="rpanel" role="listitem"><p class="rp-k"><b>01</b>Now</p><svg class="rp-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg><p class="rp-v">Robotics &amp; Drone Technology Intern, IIT Tirupati</p></article>
+        <article class="rpanel" role="listitem"><p class="rp-k"><b>02</b>Education</p><svg class="rp-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg><p class="rp-v">B.Tech CSE (AI &amp; Robotics), VIT Chennai · 2023–27</p></article>
+        <article class="rpanel" role="listitem"><p class="rp-k"><b>03</b>Flight</p><svg class="rp-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/></svg><p class="rp-v">PX4, ArduPilot, MAVROS, MAVLink, Pixhawk 6X / 6C, PID tuning</p></article>
+        <article class="rpanel" role="listitem"><p class="rp-k"><b>04</b>Compute</p><svg class="rp-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><p class="rp-v">Raspberry Pi 5, Jetson Xavier NX, Orin Nano, ESP32</p></article>
+        <article class="rpanel" role="listitem"><p class="rp-k"><b>05</b>Autonomy</p><svg class="rp-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c4-1 4-7 8-8s5-6 8-8"/><circle cx="4" cy="20" r="1.8"/><circle cx="20" cy="4" r="1.8"/></svg><p class="rp-v">ROS 2, Nav2, RTAB-Map, slam_toolbox, A*, RealSense, LiDAR</p></article>
+        <article class="rpanel" role="listitem"><p class="rp-k"><b>06</b>AI / ML</p><svg class="rp-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M7 7.5l3 3.5M7 16.5l3-3.5M14 12h3"/></svg><p class="rp-v">SAC, DDPG, PyTorch, YOLO, SuperGlue</p></article>
+        <article class="rpanel" role="listitem"><p class="rp-k"><b>07</b>Code</p><svg class="rp-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><p class="rp-v">Python, C++, Linux, Docker, Git</p></article>
+      </div>
+    </div>
   </div>
 </section>
 
 <!-- ============ CAPSTONE ============ -->
-<section id="capstone" data-bg="capstone" class="py-24 lg:py-32">
+<section id="capstone" data-bg="capstone" data-wp="Capstone" class="sec">
   <div class="wrap">
-    <p class="sec-label reveal"><span>02</span> Capstone · BCSE497J</p>
-    <div class="mt-12 grid gap-8 lg:grid-cols-12">
-      <h2 class="h-sec reveal lg:col-span-8">A quadrotor that <span class="text-ice">tilts its thrust</span> to take off and land on slopes.</h2>
-      <div class="reveal d1 flex flex-wrap items-end gap-6 lg:col-span-4 lg:justify-end">
-        <button class="btn btn-ice" data-open="capstone">Full case file →</button>
+    <header class="sec-head reveal"><span class="sec-num" aria-hidden="true">02</span><p class="sec-kicker"><b>02</b> Capstone · BCSE497J</p></header>
+    <div class="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
+      <h2 class="h-sec split-words lg:col-span-8">A quadrotor that <span class="hl">tilts its thrust</span> to take off and land on slopes.</h2>
+      <div class="reveal flex flex-wrap items-end gap-6 lg:col-span-4 lg:justify-end">
+        <button class="btn btn-ice" data-open="capstone" data-cursor="Open">Full case file →</button>
         <a class="link" href="assets/docs/Capstone_Report_Adaptive_Tilt_UAV.pdf" target="_blank" rel="noopener">88-page report ↗</a>
       </div>
     </div>
     <p class="lede reveal mt-6">Adaptive Takeoff &amp; Landing Multirotor UAV for Uneven Surfaces — every motor on its own 2-DOF pan-tilt mount, with a ROS&nbsp;2 controller that vectors thrust while <strong>PX4 keeps ownership of motor speed</strong>.</p>
+  </div>
 
-    <div class="mt-14 grid gap-12 lg:grid-cols-12">
-      <div class="reveal lg:col-span-8">
-        <div class="vf">
+  <!-- pinned story: the slope simulator is scrubbed by scroll -->
+  <div class="story mt-16" id="story">
+    <div class="story-pin">
+      <div class="wrap grid h-full items-center gap-10 lg:grid-cols-12">
+        <div class="story-text lg:col-span-5">
+          <div class="chap" data-chap="0">
+            <p class="chap-k"><b>01</b> Problem</p>
+            <h3 class="chap-h">Fixed motors lean with the ground.</h3>
+            <p class="chap-p">A multirotor takes off and lands reliably only on <b>flat ground</b>. On a slope the thrust of every fixed motor leans with the frame and the vehicle slides or tips. Articulated landing gear does nothing in flight; tilting rotors aren't normally used to level thrust on the ground.</p>
+          </div>
+          <div class="chap" data-chap="1">
+            <p class="chap-k"><b>02</b> Approach</p>
+            <h3 class="chap-h">Tilt every motor back to vertical.</h3>
+            <ul class="bul">
+              <li><b>Four independent 2-DOF pan-tilt mounts</b>, 3D-printed; bench-verified safe range 50°–130°, 40° combined clamp.</li>
+              <li>ROS&nbsp;2 <b>hybrid tilt controller</b>: IMU-direct and Pixhawk-driven sources, 0.30 s stale fallback.</li>
+              <li>Watchdog, altitude lockout, flight-phase state machine, staged bring-up.</li>
+            </ul>
+          </div>
+          <div class="chap" data-chap="2">
+            <p class="chap-k"><b>03</b> Results &amp; failures</p>
+            <h3 class="chap-h">Measured, broken, fixed.</h3>
+            <ul class="bul">
+              <li><b>Latency fixed</b>: a MAVLink stream cap, a moving average and console logging → <b>90 → 6.7 ms</b>.</li>
+              <li><b>Yaw drift isolated</b> to PX4 and the tilt loop correcting the same axes.</li>
+              <li>A <b>takeoff crash</b> traced to spin-up vibration → angle &amp; gyro deadbands.</li>
+              <li>Status: bench + indoor hover working; final controller flown, measured results being compiled.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="lg:col-span-7">
+          <div class="sim" aria-label="Animated diagram: the quadrotor on a slope; its motors tilt back to vertical, then it lifts off" role="img">
+            <div class="sim-hud"><span>Slope <b data-r="slope">0.0°</b></span><span>Thrust error <b data-r="err">0.0°</b></span><span>Tilt cmd <b data-r="tilt">0.0°</b></span><span>Loop delay <b data-r="lat">90 ms</b></span></div>
+            <svg viewBox="0 0 640 420" class="sim-svg">
+              <defs>
+                <pattern id="simgrid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="rgb(var(--ink) / .06)"/></pattern>
+                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="context-stroke"/></marker>
+              </defs>
+              <rect width="640" height="420" fill="url(#simgrid)"/>
+              <g id="sim-ground"><path d="M-200 300 H840 V700 H-200z" fill="rgb(var(--ink) / .05)"/><path d="M-200 300 H840" stroke="rgb(var(--ink) / .35)" stroke-width="1.5"/>
+                <g stroke="rgb(var(--ink) / .14)"><path d="M-180 300l-18 18M-140 300l-18 18M-100 300l-18 18M-60 300l-18 18M-20 300l-18 18M20 300l-18 18M60 300l-18 18M100 300l-18 18M140 300l-18 18M180 300l-18 18M220 300l-18 18M260 300l-18 18M300 300l-18 18M340 300l-18 18M380 300l-18 18M420 300l-18 18M460 300l-18 18M500 300l-18 18M540 300l-18 18M580 300l-18 18M620 300l-18 18M660 300l-18 18M700 300l-18 18M740 300l-18 18M780 300l-18 18M820 300l-18 18"/></g></g>
+              <path id="sim-arc" fill="none" stroke="rgb(var(--ice))" stroke-width="1.2" stroke-dasharray="3 4"/>
+              <text id="sim-arc-t" class="sim-t" fill="rgb(var(--ice))"></text>
+              <g id="sim-drone">
+                <g id="sim-body">
+                  <path d="M-64 0 V48" stroke="rgb(var(--fg) / .6)" stroke-width="3"/><path d="M64 0 V48" stroke="rgb(var(--fg) / .6)" stroke-width="3"/>
+                  <path d="M-86 48 H-42 M42 48 H86" stroke="rgb(var(--fg) / .6)" stroke-width="4" stroke-linecap="round"/>
+                  <rect x="-150" y="-8" width="300" height="10" rx="3" fill="rgb(var(--cta))"/>
+                  <rect x="-44" y="-30" width="88" height="24" rx="4" fill="rgb(var(--raise))" stroke="rgb(var(--fg) / .5)"/>
+                  <rect x="-30" y="-44" width="60" height="14" rx="3" fill="rgb(var(--cta))"/>
+                  <path d="M0 -44 V-66" stroke="rgb(var(--fg) / .5)" stroke-width="2"/><ellipse cx="0" cy="-69" rx="16" ry="4" fill="rgb(var(--fg) / .8)"/>
+                  <g class="sim-mount" id="sim-ml" transform="translate(-150 -8)">
+                    <rect x="-10" y="-6" width="20" height="14" rx="2" fill="rgb(var(--fg) / .25)"/>
+                    <g class="sim-tilt"><path d="M-14 -2 V-26 M14 -2 V-26" stroke="rgb(var(--fg) / .85)" stroke-width="4"/><rect x="-12" y="-36" width="24" height="16" rx="3" fill="rgb(var(--steel))"/>
+                      <ellipse class="sim-prop" cx="0" cy="-40" rx="46" ry="4" fill="rgb(var(--fg) / .35)"/>
+                      <line class="sim-thrust" x1="0" y1="-46" x2="0" y2="-120" stroke-width="3" marker-end="url(#arr)"/></g>
+                  </g>
+                  <g class="sim-mount" id="sim-mr" transform="translate(150 -8)">
+                    <rect x="-10" y="-6" width="20" height="14" rx="2" fill="rgb(var(--fg) / .25)"/>
+                    <g class="sim-tilt"><path d="M-14 -2 V-26 M14 -2 V-26" stroke="rgb(var(--fg) / .85)" stroke-width="4"/><rect x="-12" y="-36" width="24" height="16" rx="3" fill="rgb(var(--steel))"/>
+                      <ellipse class="sim-prop" cx="0" cy="-40" rx="46" ry="4" fill="rgb(var(--fg) / .35)"/>
+                      <line class="sim-thrust" x1="0" y1="-46" x2="0" y2="-120" stroke-width="3" marker-end="url(#arr)"/></g>
+                  </g>
+                </g>
+              </g>
+              <g id="sim-slide" opacity="0"><path d="M0 0 h54" stroke="rgb(var(--bad))" stroke-width="2.5" marker-end="url(#arr)"/><text x="0" y="22" class="sim-t" fill="rgb(var(--bad))">SLIDES</text></g>
+              <text id="sim-tag" x="24" y="40" class="sim-tag"></text>
+            </svg>
+            <div class="sim-steps" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- evidence: video swings flat as it scrolls in, stats count up -->
+    <div class="mt-10 grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-8">
+        <div class="swing"><div class="vf">
           <span class="rec"><i></i>REC · Tilt test</span>
           <video preload="none" playsinline loop muted poster="assets/img/adaptive_poster.jpg"><source src="assets/video/adaptive_uav.mp4" type="video/mp4"/></video>
           <div class="bar"></div>
-          <button class="ov" aria-label="Play tilt demo"><span class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="5,3 19,12 5,21"/></svg></span><span class="lbl">Play tilt demo</span></button>
-        </div>
+          <button class="ov" aria-label="Play tilt demo" data-cursor="Play"><span class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="5,3 19,12 5,21"/></svg></span><span class="lbl">Play tilt demo</span></button>
+        </div></div>
         <p class="fig-cap">Hand-tilt test, props off — each motor counter-rotates to keep thrust vertical.</p>
       </div>
-      <dl class="reveal d1 lg:col-span-4">
-        <div class="border-t border-ink/10 py-5"><dd class="font-display text-[2.1rem] font-semibold leading-none">2.111<span class="ml-1 font-mono text-[11px] font-medium text-dim">kg</span></dd><dt class="mt-2 font-mono text-[10px] uppercase tracking-[.1em] text-dim">all-up weight, measured</dt></div>
-        <div class="border-t border-ink/10 py-5"><dd class="font-display text-[2.1rem] font-semibold leading-none">8</dd><dt class="mt-2 font-mono text-[10px] uppercase tracking-[.1em] text-dim">MG995 servos on 4 pan-tilt mounts</dt></div>
-        <div class="border-t border-ink/10 py-5"><dd class="font-display text-[2.1rem] font-semibold leading-none">90<span class="text-ice">→</span>6.7<span class="ml-1 font-mono text-[11px] font-medium text-dim">ms</span></dd><dt class="mt-2 font-mono text-[10px] uppercase tracking-[.1em] text-dim">filter delay at 50 Hz</dt></div>
-        <div class="border-y border-ink/10 py-5"><dd class="font-display text-[2.1rem] font-semibold leading-none">88<span class="ml-1 font-mono text-[11px] font-medium text-dim">pages</span></dd><dt class="mt-2 font-mono text-[10px] uppercase tracking-[.1em] text-dim">report · 10-test plan · flight logs</dt></div>
+      <dl class="readouts lg:col-span-4">
+        <div class="reveal"><dd><span class="count" data-to="2.111" data-dec="3">2.111</span><small>kg</small></dd><dt>all-up weight, measured</dt></div>
+        <div class="reveal d1"><dd><span class="count" data-to="8">8</span></dd><dt>MG995 servos on 4 pan-tilt mounts</dt></div>
+        <div class="reveal d2"><dd>90<span class="text-ice">→</span><span class="count" data-to="6.7" data-dec="1">6.7</span><small>ms</small></dd><dt>filter delay at 50 Hz</dt></div>
+        <div class="reveal d3"><dd><span class="count" data-to="88">88</span><small>pages</small></dd><dt>report · 10-test plan · flight logs</dt></div>
       </dl>
     </div>
 
-    <div class="mt-16 grid gap-10 md:grid-cols-3">
-      <div class="reveal border-t border-ink/10 pt-5">
-        <p class="font-mono text-[11px] uppercase tracking-[.18em] text-ice">01 · Problem</p>
-        <p class="mt-4 text-[.95rem] leading-relaxed text-dim">A multirotor takes off and lands reliably only on <b class="font-semibold text-fg">flat ground</b>. On a slope the thrust of every fixed motor leans with the frame and the vehicle slides or tips. Articulated landing gear does nothing in flight; tilting rotors aren't normally used to level thrust on the ground.</p>
-      </div>
-      <div class="reveal d1 border-t border-ink/10 pt-5">
-        <p class="font-mono text-[11px] uppercase tracking-[.18em] text-ice">02 · Approach</p>
-        <ul class="bul mt-4">
-          <li><b>Four independent 2-DOF pan-tilt mounts</b>, 3D-printed; bench-verified safe range 50°–130°, 40° combined clamp.</li>
-          <li>ROS&nbsp;2 <b>hybrid tilt controller</b>: IMU-direct and Pixhawk-driven sources, 0.30 s stale fallback.</li>
-          <li>Watchdog, altitude lockout, flight-phase state machine, staged bring-up.</li>
-        </ul>
-      </div>
-      <div class="reveal d2 border-t border-ink/10 pt-5">
-        <p class="font-mono text-[11px] uppercase tracking-[.18em] text-ice">03 · Results &amp; failures</p>
-        <ul class="bul mt-4">
-          <li><b>Latency fixed</b>: a MAVLink stream cap, a moving average and console logging → <b>90 → 6.7 ms</b>.</li>
-          <li><b>Yaw drift isolated</b> to PX4 and the tilt loop correcting the same axes.</li>
-          <li>A <b>takeoff crash</b> traced to spin-up vibration → angle &amp; gyro deadbands.</li>
-          <li>Status: bench + indoor hover working; final controller flown, measured results being compiled.</li>
-        </ul>
-      </div>
+    <!-- photo stack: fans out in 3D -->
+    <div class="fan reveal mt-20">
+      <button class="shot" data-zoom="assets/img/capstone/hero.jpg" data-cap="Complete airframe on a precision scale — 2.111 kg" data-cursor="View"><img src="assets/img/capstone/hero.jpg" alt="Airframe on scale, 2.111 kg" loading="lazy"/><span class="cap">2.111 kg airframe</span></button>
+      <button class="shot" data-zoom="assets/img/capstone/indoor.jpg" data-cap="Indoor hover in the netted arena" data-cursor="View"><img src="assets/img/capstone/indoor.jpg" alt="Indoor hover" loading="lazy"/><span class="cap">Indoor hover</span></button>
+      <button class="shot" data-zoom="assets/img/capstone/outdoor.jpg" data-cap="Outdoor flight tests" data-cursor="View"><img src="assets/img/capstone/outdoor.jpg" alt="Outdoor flight tests" loading="lazy"/><span class="cap">Outdoor tests</span></button>
     </div>
 
-    <div class="mt-14 grid grid-cols-3 gap-3 md:gap-4">
-      <button class="shot reveal" data-zoom="assets/img/capstone/hero.jpg" data-cap="Complete airframe on a precision scale — 2.111 kg"><img src="assets/img/capstone/hero.jpg" alt="Airframe on scale, 2.111 kg" loading="lazy"/><span class="cap">2.111 kg airframe</span></button>
-      <button class="shot reveal d1" data-zoom="assets/img/capstone/indoor.jpg" data-cap="Indoor hover in the netted arena"><img src="assets/img/capstone/indoor.jpg" alt="Indoor hover" loading="lazy"/><span class="cap">Indoor hover</span></button>
-      <button class="shot reveal d2" data-zoom="assets/img/capstone/outdoor.jpg" data-cap="Outdoor flight tests"><img src="assets/img/capstone/outdoor.jpg" alt="Outdoor flight tests" loading="lazy"/><span class="cap">Outdoor tests</span></button>
-    </div>
+    <!-- blueprint viewer -->
+    <div class="bp reveal mt-24">
+      <div class="bp-head">
+        <p class="font-mono text-[11px] uppercase tracking-[.18em] text-dim"><span class="text-ice">Blueprints</span> — drawn from the capstone report</p>
+        <div class="bp-tabs" role="tablist" aria-label="Capstone diagrams">
+          <button role="tab" aria-selected="true" data-bp="0"><b>A</b> Architecture</button>
+          <button role="tab" aria-selected="false" data-bp="1"><b>B</b> Hybrid controller</button>
+          <button role="tab" aria-selected="false" data-bp="2"><b>C</b> Latency fix</button>
+          <button role="tab" aria-selected="false" data-bp="3"><b>D</b> Flight phases</button>
+        </div>
+      </div>
+      <div class="bp-body" id="capstone-figs">
 
-    <p class="sec-label reveal mt-20"><span>Diagrams</span> drawn from the capstone report</p>
-    <div class="mt-4 grid gap-x-12 gap-y-14 md:grid-cols-2" id="capstone-figs">
-      <figure class="fig reveal ">
+      <figure class="fig">
         <div class="flex items-baseline justify-between font-mono text-[10px] uppercase tracking-[.18em]"><span class="text-dim"><span class="text-ice">A</span> — System architecture</span><span class="text-dim">Fig 3.1</span></div>
         <div class="mt-5 hidden overflow-x-auto md:block"><svg viewBox="0 0 600 316" class="dg w-full" role="img" aria-label="System architecture: PX4 keeps attitude and motor speed. The Pi only drives the eight servos, in an outer loop around it."><defs>
 <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="rgb(var(--ice))"/></marker>
@@ -250,7 +358,7 @@
 <path d="M140 538L110 506" class="l" marker-end="url(#ahm)" /><path d="M220 538L250 506" class="l" marker-end="url(#ahm)" /></svg>
         <figcaption class="mt-4 max-w-md text-[.82rem] leading-relaxed text-dim">PX4 keeps attitude and motor speed. The Pi only drives the eight servos, in an outer loop around it.</figcaption>
       </figure>
-      <figure class="fig reveal d1">
+      <figure class="fig">
         <div class="flex items-baseline justify-between font-mono text-[10px] uppercase tracking-[.18em]"><span class="text-dim"><span class="text-ice">B</span> — Hybrid controller</span><span class="text-dim">Fig 4.2</span></div>
         <div class="mt-5 hidden overflow-x-auto md:block"><svg viewBox="0 0 600 370" class="dg w-full" role="img" aria-label="Hybrid controller: Two sources with a defined handoff; PX4 control is used only while armed and its stream is under 0.30 s old."><defs>
 <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="rgb(var(--ice))"/></marker>
@@ -298,7 +406,7 @@
 <text x="8" y="470" class="s"><tspan class="bd2">3</tspan>  above 2.0 m: IMU tilt off</text></svg>
         <figcaption class="mt-4 max-w-md text-[.82rem] leading-relaxed text-dim">Two sources with a defined handoff; PX4 control is used only while armed and its stream is under 0.30 s old.</figcaption>
       </figure>
-      <figure class="fig reveal ">
+      <figure class="fig">
         <div class="flex items-baseline justify-between font-mono text-[10px] uppercase tracking-[.18em]"><span class="text-dim"><span class="text-ice">C</span> — Latency fix</span><span class="text-dim">Fig 4.1</span></div>
         <div class="mt-5 hidden overflow-x-auto md:block"><svg viewBox="0 0 560 270" class="dg w-full" role="img" aria-label="Latency fix: EMA filter vs 10-sample moving average at 50 Hz — average delay cut from 90 ms to 6.7 ms."><line x1="56.0" y1="20" x2="56.0" y2="230" class="gr"/><text x="56.0" y="246" class="s" text-anchor="middle">0</text><line x1="177.0" y1="20" x2="177.0" y2="230" class="gr"/><text x="177.0" y="246" class="s" text-anchor="middle">100</text><line x1="298.0" y1="20" x2="298.0" y2="230" class="gr"/><text x="298.0" y="246" class="s" text-anchor="middle">200</text><line x1="419.0" y1="20" x2="419.0" y2="230" class="gr"/><text x="419.0" y="246" class="s" text-anchor="middle">300</text><line x1="540.0" y1="20" x2="540.0" y2="230" class="gr"/><text x="540.0" y="246" class="s" text-anchor="middle">400</text><line x1="56" y1="230.0" x2="540" y2="230.0" class="gr"/><text x="48" y="233.0" class="s" text-anchor="end">0</text><line x1="56" y1="125.0" x2="540" y2="125.0" class="gr"/><text x="48" y="128.0" class="s" text-anchor="end">0.5</text><line x1="56" y1="20.0" x2="540" y2="20.0" class="gr"/><text x="48" y="23.0" class="s" text-anchor="end">1</text>
 <line x1="56" y1="41.0" x2="540" y2="41.0" stroke="rgb(var(--ice))" stroke-opacity=".35" stroke-dasharray="2 4"/><text x="540" y="54.0" class="s hi" text-anchor="end">90 %</text>
@@ -323,7 +431,7 @@
 <line x1="8" y1="340" x2="30" y2="340" class="l" style="stroke:rgb(var(--dim));opacity:.7"/><text x="38" y="344" class="t" style="fill:rgb(var(--dim))">input step</text></svg>
         <figcaption class="mt-4 max-w-md text-[.82rem] leading-relaxed text-dim">EMA filter vs 10-sample moving average at 50 Hz — average delay cut from 90 ms to 6.7 ms.</figcaption>
       </figure>
-      <figure class="fig reveal d1">
+      <figure class="fig">
         <div class="flex items-baseline justify-between font-mono text-[10px] uppercase tracking-[.18em]"><span class="text-dim"><span class="text-ice">D</span> — Flight phases</span><span class="text-dim">Fig 4.3</span></div>
         <div class="mt-5 hidden overflow-x-auto md:block"><svg viewBox="0 0 600 270" class="dg w-full" role="img" aria-label="Flight phases: Throttle-driven state machine with an any-state failsafe that a watchdog trip latches."><defs>
 <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="rgb(var(--ice))"/></marker>
@@ -361,183 +469,209 @@
 <text x="14" y="512" class="s">thr = throttle pulse width (µs)</text><text x="14" y="526" class="s">RC signal lost &gt; 0.5 s → back to GROUND</text></svg>
         <figcaption class="mt-4 max-w-md text-[.82rem] leading-relaxed text-dim">Throttle-driven state machine with an any-state failsafe that a watchdog trip latches.</figcaption>
       </figure>
+      </div>
+      <i class="bp-c tl"></i><i class="bp-c tr"></i><i class="bp-c bl"></i><i class="bp-c br"></i>
     </div>
   </div>
 </section>
 
-<!-- ============ EXPERIENCE ============ -->
-<section id="experience" data-bg="terrain" class="py-24 lg:py-32">
+<!-- ============ FLIGHT LOG ============ -->
+<section id="experience" data-bg="terrain" data-wp="Flight log" class="sec">
   <div class="wrap">
     <div class="flex flex-wrap items-end justify-between gap-6">
-      <div><p class="sec-label reveal"><span>03</span> Experience &amp; education</p><h2 class="h-sec reveal d1 mt-10">Flight log</h2></div>
-      <a href="assets/docs/Karthikeyan_Manimaran_CV.pdf" target="_blank" rel="noopener" class="link reveal d2">Download résumé ↓</a>
+      <div><header class="sec-head reveal"><span class="sec-num" aria-hidden="true">03</span><p class="sec-kicker"><b>03</b> Experience &amp; education</p></header><h2 class="h-sec split-words mt-10">Flight log</h2></div>
+      <a href="assets/docs/Karthikeyan_Manimaran_CV.pdf" target="_blank" rel="noopener" class="link reveal">Download résumé ↓</a>
     </div>
 
-    <article class="reveal mt-14 grid gap-8 border-t border-ink/10 pt-10 lg:grid-cols-12">
-      <div class="lg:col-span-3">
-        <p class="font-mono text-[11px] uppercase tracking-[.16em] text-dim">Jun 2026 — Dec 2026</p>
-        <p class="st st-hw mt-3">Ongoing</p>
-      </div>
-      <div class="lg:col-span-9">
-        <h3 class="font-display text-[1.5rem] font-semibold leading-tight tracking-[-.02em]">Robotics &amp; Drone Technology Intern</h3>
-        <p class="mt-2 font-mono text-[12px] uppercase tracking-[.1em] text-ice">IIT Tirupati · <a class="underline underline-offset-4 hover:text-fg" href="https://github.com/karthikeyan-manimaran/Aerial-Terrain-Mapper" target="_blank" rel="noopener">Aerial-Terrain-Mapper ↗</a></p>
-        <div class="mt-8 grid gap-10 xl:grid-cols-[1.1fr_1fr]">
-          <ul class="bul max-w-2xl">
-            <li>Built a <b>PX4 SITL + ROS 2 + Gazebo</b> pipeline for autonomous LiDAR terrain mapping (single-beam sensor modelled as a 64-beam 3D LiDAR); simulation published on GitHub.</li>
-            <li>Wrote a <b>waypoint-mission state machine</b> that flies survey grids, stabilises and captures timestamped scans, plus a grid-merge stitching pipeline for gap-free 3D terrain.</li>
-            <li><b>Sim → hardware:</b> autonomous point-to-point waypoint flight works on the real drone; capture + stitching integration is next.</li>
-            <li>Ran feature-extraction pathfinding on reconstructed clouds to find <b>traversable paths for UGV deployment</b>.</li>
-            <li>Fixed integration faults (ROS 2 QoS mismatches, NumPy/OpenCV conflicts, memory growth); built an <b>orthomosaic stitcher</b> for 121 drone captures.</li>
-            <li>Started hardware bring-up of a new UAV: <b>Jetson Orin Nano + Pixhawk 6X</b> on an EFT airframe.</li>
-          </ul>
-          <figure>
-            <button class="block w-full cursor-zoom-in" data-zoom="assets/img/experience/hexacopter.webp" data-cap="New hexacopter airframe — hardware bring-up"><img src="assets/img/experience/hexacopter.webp" width="1240" height="687" alt="Hexacopter airframe with X6 Plus motors and a Pixhawk flight controller, used for the new UAV bring-up" loading="lazy" class="w-full drop-shadow-[0_24px_40px_rgba(0,0,0,.7)]"/></button>
-            <figcaption class="fig-cap">The new UAV airframe — hexacopter, GPS mast and flight controller on the deck; hardware bring-up in progress.</figcaption>
-          </figure>
-        </div>
-        <p class="mt-12 font-mono text-[11px] uppercase tracking-[.16em] text-ice">Pipeline output <span class="text-dim">— from my own runs</span></p>
-        <div class="mt-4 grid grid-cols-3 gap-3 md:gap-4">
-          <button class="shot !aspect-square" data-zoom="assets/img/projects/terrain_ortho.jpg" data-cap="Orthomosaic stitched from 121 camera captures"><img src="assets/img/projects/terrain_ortho.jpg" alt="Orthomosaic of the simulated mountain terrain" loading="lazy"/><span class="cap">Orthomosaic · 121 captures</span></button>
-          <button class="shot !aspect-square" data-zoom="assets/img/projects/terrain_captures.jpg" data-cap="The 11×11 capture grid"><img src="assets/img/projects/terrain_captures.jpg" alt="Grid of 121 captured camera frames" loading="lazy"/><span class="cap">11×11 capture grid</span></button>
-          <button class="shot !aspect-square" data-zoom="assets/img/projects/terrain_lidar.jpg" data-cap="Merged LiDAR terrain cloud (vertical scale ×7)"><img src="assets/img/projects/terrain_lidar_sq.jpg" alt="Merged LiDAR point cloud of the terrain" loading="lazy"/><span class="cap">LiDAR cloud · ×7 vertical</span></button>
-        </div>
-        <button class="link mt-8" data-open="terrain">Project details →</button>
-      </div>
-    </article>
+    <div class="log mt-16">
+      <div class="log-line" aria-hidden="true"><i></i></div>
 
-    <article class="reveal grid gap-6 border-t border-ink/10 py-9 lg:grid-cols-12">
-      <p class="font-mono text-[11px] uppercase tracking-[.16em] text-dim lg:col-span-3">Recognition</p>
-      <div class="lg:col-span-9">
-        <h3 class="font-display text-[1.25rem] font-semibold leading-tight tracking-[-.015em]">Internship offer — Larsen &amp; Toubro</h3>
-        <p class="mt-2 font-mono text-[12px] uppercase tracking-[.1em] text-ice">Earned by winning 1st place · L&amp;T × Innova Makeathon · 40+ teams</p>
-        <p class="mt-3 max-w-3xl text-[.95rem] leading-relaxed text-dim">Won with <b class="font-semibold text-fg">Code Optimizer AI</b>, an AST-based multi-language code optimization platform.</p>
-      </div>
-    </article>
-    <article class="reveal grid gap-6 border-y border-ink/10 py-9 lg:grid-cols-12">
-      <p class="font-mono text-[11px] uppercase tracking-[.16em] text-dim lg:col-span-3">2023 — 2027</p>
-      <div class="lg:col-span-9">
-        <h3 class="font-display text-[1.25rem] font-semibold leading-tight tracking-[-.015em]">B.Tech CSE (AI &amp; Robotics)</h3>
-        <p class="mt-2 font-mono text-[12px] uppercase tracking-[.1em] text-ice">Vellore Institute of Technology, Chennai · CGPA 8.11 / 10</p>
-        <p class="mt-3 max-w-3xl text-[.95rem] leading-relaxed text-dim">Capstone: adaptive tilt-motor UAV · air–ground UAV–UGV path planning · DravidianLangTech 2026 paper.</p>
-      </div>
-    </article>
+      <article class="log-item">
+        <div class="log-node" aria-hidden="true"><span>WP-01</span></div>
+        <div class="log-card reveal">
+          <div class="flex flex-wrap items-center gap-4 font-mono text-[11px] uppercase tracking-[.16em] text-dim"><span>Jun 2026 — Dec 2026</span><span class="st st-hw">Ongoing</span></div>
+          <h3 class="mt-4 font-display text-[clamp(1.35rem,2.2vw,1.8rem)] font-semibold leading-tight tracking-[-.02em]">Robotics &amp; Drone Technology Intern</h3>
+          <p class="mt-2 font-mono text-[12px] uppercase tracking-[.1em] text-ice">IIT Tirupati · <a class="underline underline-offset-4 hover:text-fg" href="https://github.com/karthikeyan-manimaran/Aerial-Terrain-Mapper" target="_blank" rel="noopener">Aerial-Terrain-Mapper ↗</a></p>
+          <div class="mt-8 grid gap-10 xl:grid-cols-[1.15fr_1fr] xl:items-center">
+            <ul class="bul max-w-2xl">
+              <li>Built a <b>PX4 SITL + ROS 2 + Gazebo</b> pipeline for autonomous LiDAR terrain mapping (single-beam sensor modelled as a 64-beam 3D LiDAR); simulation published on GitHub.</li>
+              <li>Wrote a <b>waypoint-mission state machine</b> that flies survey grids, stabilises and captures timestamped scans, plus a grid-merge stitching pipeline for gap-free 3D terrain.</li>
+              <li><b>Sim → hardware:</b> autonomous point-to-point waypoint flight works on the real drone; capture + stitching integration is next.</li>
+              <li>Ran feature-extraction pathfinding on reconstructed clouds to find <b>traversable paths for UGV deployment</b>.</li>
+              <li>Fixed integration faults (ROS 2 QoS mismatches, NumPy/OpenCV conflicts, memory growth); built an <b>orthomosaic stitcher</b> for 121 drone captures.</li>
+              <li>Started hardware bring-up of a new UAV: <b>Jetson Orin Nano + Pixhawk 6X</b> on an EFT airframe.</li>
+            </ul>
+            <figure class="float3d">
+              <button class="block w-full cursor-zoom-in" data-zoom="assets/img/experience/hexacopter.webp" data-cap="New hexacopter airframe — hardware bring-up" data-cursor="View"><img src="assets/img/experience/hexacopter.webp" width="1240" height="687" alt="Hexacopter airframe with X6 Plus motors and a Pixhawk flight controller, used for the new UAV bring-up" loading="lazy" class="w-full drop-shadow-[0_24px_40px_rgba(0,0,0,.7)]"/></button>
+              <figcaption class="fig-cap">The new UAV airframe — hexacopter, GPS mast and flight controller on the deck; hardware bring-up in progress.</figcaption>
+            </figure>
+          </div>
+          <p class="mt-12 font-mono text-[11px] uppercase tracking-[.16em] text-ice">Pipeline output <span class="text-dim">— from my own runs</span></p>
+          <div class="strip mt-4">
+            <button class="shot" data-zoom="assets/img/projects/terrain_ortho.jpg" data-cap="Orthomosaic stitched from 121 camera captures" data-cursor="View"><img src="assets/img/projects/terrain_ortho.jpg" alt="Orthomosaic of the simulated mountain terrain" loading="lazy"/><span class="cap">Orthomosaic · 121 captures</span></button>
+            <button class="shot" data-zoom="assets/img/projects/terrain_captures.jpg" data-cap="The 11×11 capture grid" data-cursor="View"><img src="assets/img/projects/terrain_captures.jpg" alt="Grid of 121 captured camera frames" loading="lazy"/><span class="cap">11×11 capture grid</span></button>
+            <button class="shot" data-zoom="assets/img/projects/terrain_lidar.jpg" data-cap="Merged LiDAR terrain cloud (vertical scale ×7)" data-cursor="View"><img src="assets/img/projects/terrain_lidar_sq.jpg" alt="Merged LiDAR point cloud of the terrain" loading="lazy"/><span class="cap">LiDAR cloud · ×7 vertical</span></button>
+          </div>
+          <button class="link mt-8" data-open="terrain" data-cursor="Open">Project details →</button>
+        </div>
+      </article>
+
+      <article class="log-item">
+        <div class="log-node" aria-hidden="true"><span>WP-02</span></div>
+        <div class="log-card reveal">
+          <p class="font-mono text-[11px] uppercase tracking-[.16em] text-dim">Recognition</p>
+          <h3 class="mt-3 font-display text-[1.3rem] font-semibold leading-tight tracking-[-.015em]">Internship offer — Larsen &amp; Toubro</h3>
+          <p class="mt-2 font-mono text-[12px] uppercase tracking-[.1em] text-ice">Earned by winning 1st place · L&amp;T × Innova Makeathon · 40+ teams</p>
+          <p class="mt-3 max-w-3xl text-[.95rem] leading-relaxed text-dim">Won with <b class="font-semibold text-fg">Code Optimizer AI</b>, an AST-based multi-language code optimization platform.</p>
+        </div>
+      </article>
+
+      <article class="log-item">
+        <div class="log-node" aria-hidden="true"><span>WP-03</span></div>
+        <div class="log-card reveal">
+          <p class="font-mono text-[11px] uppercase tracking-[.16em] text-dim">2023 — 2027</p>
+          <h3 class="mt-3 font-display text-[1.3rem] font-semibold leading-tight tracking-[-.015em]">B.Tech CSE (AI &amp; Robotics)</h3>
+          <p class="mt-2 font-mono text-[12px] uppercase tracking-[.1em] text-ice">Vellore Institute of Technology, Chennai · CGPA 8.11 / 10</p>
+          <p class="mt-3 max-w-3xl text-[.95rem] leading-relaxed text-dim">Capstone: adaptive tilt-motor UAV · air–ground UAV–UGV path planning · DravidianLangTech 2026 paper.</p>
+        </div>
+      </article>
+    </div>
   </div>
 </section>
 
-<!-- ============ DEMO REEL ============ -->
-<section id="demos" data-bg="demos" class="py-24 lg:py-32">
-  <div class="wrap">
-    <p class="sec-label reveal"><span>04</span> Demo reel</p>
-    <div class="mt-10 flex flex-wrap items-end justify-between gap-6">
-      <h2 class="h-sec reveal">Real flight. <span class="ghost">Real data.</span></h2>
-      <p class="lede reveal d1 max-w-md">Captured on running systems. Open any case file for the architecture, numbers and gallery.</p>
+<!-- ============ DEMO REEL (horizontal) ============ -->
+<section id="demos" data-bg="demos" data-wp="Demos" class="reel">
+  <div class="reel-pin">
+    <div class="wrap reel-head">
+      <header class="sec-head"><span class="sec-num" aria-hidden="true">04</span><p class="sec-kicker"><b>04</b> Demo reel</p></header>
+      <div class="mt-6 flex flex-wrap items-end justify-between gap-6">
+        <h2 class="h-sec split-words">Real flight. <span class="ghost">Real data.</span></h2>
+        <p class="reel-count font-mono text-[11px] uppercase tracking-[.18em] text-dim"><b class="text-ice">01</b> / 03 · <span class="hidden lg:inline">scroll →</span><span class="lg:hidden">swipe →</span></p>
+      </div>
     </div>
-    <div class="mt-14 grid gap-x-8 gap-y-14 md:grid-cols-3">
-      <article class="reveal">
+    <div class="reel-track">
+      <article class="reel-card">
         <div class="vf">
           <span class="rec"><i></i>REC · SLAM</span>
           <video preload="none" playsinline loop muted poster="assets/img/slam/slam_terminal.jpg"><source src="assets/video/slam_demo.webm" type="video/webm"/></video><div class="bar"></div>
-          <button class="ov" aria-label="Play SLAM demo"><span class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="5,3 19,12 5,21"/></svg></span><span class="lbl">SLAM on Jetson</span></button>
+          <button class="ov" aria-label="Play SLAM demo" data-cursor="Play"><span class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="5,3 19,12 5,21"/></svg></span><span class="lbl">SLAM on Jetson</span></button>
         </div>
-        <h3 class="mt-5 font-display text-[1.05rem] font-semibold tracking-[-.01em]">GPS-denied 3D SLAM</h3>
-        <p class="mt-2 text-sm leading-relaxed text-dim">RealSense D435i + RTAB-Map + MAVROS on a Jetson Nano. ~6 FPS loop closure, &lt;5 cm drift over 20 m.</p>
-        <button class="link mt-4" data-open="slam">Case file →</button>
+        <div class="reel-meta"><span class="reel-n">01</span><div><h3>GPS-denied 3D SLAM</h3><p>RealSense D435i + RTAB-Map + MAVROS on a Jetson Nano. ~6 FPS loop closure, &lt;5 cm drift over 20 m.</p><button class="link mt-4" data-open="slam" data-cursor="Open">Case file →</button></div></div>
       </article>
-      <article class="reveal d1">
+      <article class="reel-card">
         <div class="vf">
           <span class="rec"><i></i>REC · Flight</span>
           <video preload="none" playsinline loop muted poster="assets/img/uav/drone_poster.jpg"><source src="assets/video/demo2.mp4" type="video/mp4"/></video><div class="bar"></div>
-          <button class="ov" aria-label="Play flight demo"><span class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="5,3 19,12 5,21"/></svg></span><span class="lbl">Flight demo</span></button>
+          <button class="ov" aria-label="Play flight demo" data-cursor="Play"><span class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="5,3 19,12 5,21"/></svg></span><span class="lbl">Flight demo</span></button>
         </div>
-        <h3 class="mt-5 font-display text-[1.05rem] font-semibold tracking-[-.01em]">UAV over a UGV target</h3>
-        <p class="mt-2 text-sm leading-relaxed text-dim">Holybro X650 hovering and approaching the RHINO UGV in the VIT indoor arena — PX4 + MAVROS + ROS&nbsp;2 on real hardware.</p>
-        <button class="link mt-4" data-open="uavhw">Case file →</button>
+        <div class="reel-meta"><span class="reel-n">02</span><div><h3>UAV over a UGV target</h3><p>Holybro X650 hovering and approaching the RHINO UGV in the VIT indoor arena — PX4 + MAVROS + ROS&nbsp;2 on real hardware.</p><button class="link mt-4" data-open="uavhw" data-cursor="Open">Case file →</button></div></div>
       </article>
-      <article class="reveal d2">
-        <button class="vf group block w-full" data-open="uavugv" aria-label="Open the UAV–UGV case file">
+      <article class="reel-card">
+        <button class="vf group block w-full" data-open="uavugv" aria-label="Open the UAV–UGV case file" data-cursor="Open">
           <span class="rec"><i></i>REC · First outdoor run</span>
           <img src="assets/img/ugv/flight.jpg" alt="Drone flying over the UGV outdoors" loading="lazy" class="transition duration-700 [object-position:50%_12%] group-hover:scale-[1.04]"/>
         </button>
-        <h3 class="mt-5 font-display text-[1.05rem] font-semibold tracking-[-.01em]">Air–ground UAV–UGV team</h3>
-        <p class="mt-2 text-sm leading-relaxed text-dim">Drone scans, UGV plans: heightmap → PCA → A*. 0.71 s live cycle, aborts verified in simulation, first outdoor run done.</p>
-        <button class="link mt-4" data-open="uavugv">Case file →</button>
+        <div class="reel-meta"><span class="reel-n">03</span><div><h3>Air–ground UAV–UGV team</h3><p>Drone scans, UGV plans: heightmap → PCA → A*. 0.71 s live cycle, aborts verified in simulation, first outdoor run done.</p><button class="link mt-4" data-open="uavugv" data-cursor="Open">Case file →</button></div></div>
       </article>
+      <a class="reel-end" href="projects.html" data-cursor="Go"><span class="font-mono text-[11px] uppercase tracking-[.18em] text-dim">The archive</span><b>17 builds<br/>→</b></a>
     </div>
+    <div class="wrap"><div class="reel-progress" aria-hidden="true"><i></i></div></div>
   </div>
 </section>
 
-<!-- ============ PROJECTS ============ -->
-<section id="projects" data-bg="projects" class="py-24 lg:py-32">
+<!-- ============ HANGAR ============ -->
+<section id="projects" data-bg="projects" data-wp="Hangar" class="sec">
   <div class="wrap">
-    <p class="sec-label reveal"><span>05</span> Project archive</p>
+    <header class="sec-head reveal"><span class="sec-num" aria-hidden="true">05</span><p class="sec-kicker"><b>05</b> The hangar · project archive</p></header>
     <div class="mt-10 flex flex-wrap items-end justify-between gap-6">
-      <h2 class="h-sec reveal">More builds — <span class="ghost">drones, robots, AI.</span></h2>
-      <a href="projects.html" class="link reveal d1">All 17 projects →</a>
+      <h2 class="h-sec split-words">More builds — <span class="ghost">drones, robots, AI.</span></h2>
+      <a href="projects.html" class="link reveal">All 17 projects →</a>
     </div>
-    <div class="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2" data-grid="duallink,terrain,swarm,rl,mine,monovo,codeopt" data-feat="duallink"></div>
+    <div class="hangar mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2" data-grid="duallink,terrain,swarm,rl,mine,monovo,codeopt" data-feat="duallink"></div>
   </div>
 </section>
 
-<!-- ============ RECOGNITION ============ -->
-<section id="recognition" data-bg="recognition" class="py-24 lg:py-32">
+<!-- ============ HONOURS ============ -->
+<section id="recognition" data-bg="recognition" data-wp="Honours" class="sec">
   <div class="wrap">
-    <p class="sec-label reveal"><span>06</span> Recognition</p>
-    <h2 class="h-sec reveal d1 mt-10">Paper, award <span class="ghost">&amp; certification</span></h2>
-    <div class="mt-14 border-b border-ink/10">
-      <article class="reveal grid gap-4 border-t border-ink/10 py-8 lg:grid-cols-12">
-        <p class="font-mono text-[11px] uppercase tracking-[.16em] text-ice lg:col-span-3">3rd place<br/><span class="text-dim">DravidianLangTech 2026</span></p>
-        <div class="lg:col-span-9">
-          <h3 class="font-display text-[1.2rem] font-semibold leading-snug tracking-[-.015em]">Grapheme-level normalization for abusive Tamil text classification</h3>
-          <p class="mt-3 max-w-3xl text-sm leading-relaxed text-dim">HNK@DravidianLangTech 2026 (ACL Anthology). Compared IndicBERT, MuRIL and Tamil-BERT, then added <b class="font-medium text-fg">grapheme-aware normalization</b> to preserve Tamil Unicode structure — TamilBERT reached <b class="font-medium text-fg">0.8105 test accuracy</b>.</p>
-          <a href="https://aclanthology.org/2026.dravidianlangtech-1.38.pdf" target="_blank" rel="noopener" class="link mt-5">Read the paper ↗</a>
-        </div>
-      </article>
-      <article class="reveal grid gap-4 border-t border-ink/10 py-8 lg:grid-cols-12">
-        <p class="font-mono text-[11px] uppercase tracking-[.16em] text-ice lg:col-span-3">1st place · 40+ teams<br/><span class="text-dim">L&amp;T × Innova Makeathon</span></p>
-        <div class="lg:col-span-9">
-          <h3 class="font-display text-[1.2rem] font-semibold leading-snug tracking-[-.015em]">Code Optimizer AI — won an L&amp;T internship offer</h3>
-          <p class="mt-3 max-w-3xl text-sm leading-relaxed text-dim">AST parsing + ML to surface inefficiencies, anti-patterns and bugs across JS, TS, Python, Java and C++, with real-time WebSocket suggestions and a side-by-side optimized diff.</p>
-          <div class="mt-5 flex flex-wrap gap-6"><button class="link" data-open="codeopt">Case file →</button><a href="https://github.com/karthikeyan-manimaran/code-optimizer-AI" target="_blank" rel="noopener" class="link">GitHub ↗</a></div>
-        </div>
-      </article>
-      <article class="reveal grid gap-4 border-t border-ink/10 py-8 lg:grid-cols-12">
-        <p class="font-mono text-[11px] uppercase tracking-[.16em] text-ice lg:col-span-3">Certification<br/><span class="text-dim">Oracle · 90 % exam score</span></p>
-        <div class="lg:col-span-9">
-          <h3 class="font-display text-[1.2rem] font-semibold leading-snug tracking-[-.015em]">OCI Generative AI Professional</h3>
-          <p class="mt-3 max-w-3xl text-sm leading-relaxed text-dim">LLM fundamentals, OCI Generative AI, embeddings, vector search, prompt engineering and RAG chatbot design. Valid to Jul 2027 · ID 321158504OCI25GAIOCP · Exam 1Z0-1127-25.</p>
-        </div>
-      </article>
+    <header class="sec-head reveal"><span class="sec-num" aria-hidden="true">06</span><p class="sec-kicker"><b>06</b> Recognition</p></header>
+    <div class="mt-10 flex flex-wrap items-end justify-between gap-6">
+      <h2 class="h-sec split-words">Paper, award <span class="ghost">&amp; certification</span></h2>
+      <p class="font-mono text-[10px] uppercase tracking-[.18em] text-dim">Flip a card for the details ↻</p>
+    </div>
+    <div class="medals mt-14">
+      <div class="medal reveal">
+        <button class="medal-in" aria-label="Paper, 3rd place: show details" aria-pressed="false">
+          <span class="medal-face front"><span class="medal-rank">3<sup>rd</sup></span><span class="medal-ev">DravidianLangTech 2026 · ACL Anthology</span><span class="medal-t">Grapheme-level normalization for abusive Tamil text classification</span><span class="medal-flip">Details ↻</span></span>
+          <span class="medal-face back"><span class="medal-ev">Paper · HNK@DravidianLangTech 2026</span><span class="medal-d">Compared IndicBERT, MuRIL and Tamil-BERT, then added <b>grapheme-aware normalization</b> to preserve Tamil Unicode structure — TamilBERT reached <b>0.8105 test accuracy</b>.</span><span class="medal-flip">Back ↻</span></span>
+        </button>
+        <div class="medal-links"><a href="https://aclanthology.org/2026.dravidianlangtech-1.38.pdf" target="_blank" rel="noopener" class="link">Read the paper ↗</a></div>
+      </div>
+      <div class="medal reveal d1">
+        <button class="medal-in" aria-label="Makeathon, 1st place: show details" aria-pressed="false">
+          <span class="medal-face front gold"><span class="medal-rank">1<sup>st</sup></span><span class="medal-ev">L&amp;T × Innova Makeathon · 40+ teams</span><span class="medal-t">Code Optimizer AI — won an L&amp;T internship offer</span><span class="medal-flip">Details ↻</span></span>
+          <span class="medal-face back"><span class="medal-ev">Award · internship offer</span><span class="medal-d">AST parsing + ML to surface inefficiencies, anti-patterns and bugs across JS, TS, Python, Java and C++, with real-time WebSocket suggestions and a side-by-side optimized diff.</span><span class="medal-flip">Back ↻</span></span>
+        </button>
+        <div class="medal-links"><button class="link" data-open="codeopt" data-cursor="Open">Case file →</button><a href="https://github.com/karthikeyan-manimaran/code-optimizer-AI" target="_blank" rel="noopener" class="link">GitHub ↗</a></div>
+      </div>
+      <div class="medal reveal d2">
+        <button class="medal-in" aria-label="Oracle certification: show details" aria-pressed="false">
+          <span class="medal-face front"><span class="medal-rank">90<sup>%</sup></span><span class="medal-ev">Oracle · certification exam score</span><span class="medal-t">OCI Generative AI Professional</span><span class="medal-flip">Details ↻</span></span>
+          <span class="medal-face back"><span class="medal-ev">Certification · 1Z0-1127-25</span><span class="medal-d">LLM fundamentals, OCI Generative AI, embeddings, vector search, prompt engineering and RAG chatbot design. Valid to Jul 2027 · ID 321158504OCI25GAIOCP.</span><span class="medal-flip">Back ↻</span></span>
+        </button>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- ============ CONTACT ============ -->
-<section id="contact" data-bg="contact" class="relative overflow-hidden py-28 lg:py-40">
-    <div class="wrap relative">
-    <p class="sec-label reveal"><span>07</span> Contact</p>
-    <h2 class="reveal d1 mt-10 font-display text-[clamp(2.4rem,7.4vw,6.6rem)] font-extrabold uppercase leading-[.92] tracking-[-.035em]">Let's build<br/><span class="text-ice">what flies.</span></h2>
-    <p class="lede reveal d2 mt-8">Open to UAV integration, R&amp;D and air–ground autonomy roles, research collaborations and hard problems in multi-vehicle systems.</p>
-    <a href="mailto:karthikeyanm19112005@gmail.com" class="reveal d3 mt-10 inline-block break-all border-b-2 border-ice pb-1 font-display text-[clamp(1.1rem,3vw,2rem)] font-medium tracking-[-.01em] transition hover:text-ice">karthikeyanm19112005@gmail.com</a>
-    <div class="reveal d3 mt-10 flex flex-wrap gap-x-8 gap-y-3">
-      <a href="https://github.com/karthikeyan-manimaran" target="_blank" rel="noopener" class="link">GitHub ↗</a>
-      <a href="https://www.linkedin.com/in/karthikeyan-manimaran" target="_blank" rel="noopener" class="link">LinkedIn ↗</a>
-      <a href="assets/docs/Karthikeyan_Manimaran_CV.pdf" target="_blank" rel="noopener" class="link">Résumé ↓</a>
+<section id="contact" data-bg="contact" data-wp="Contact" class="relative overflow-hidden pb-24 pt-28 lg:pb-32 lg:pt-36">
+  <div class="mq" aria-hidden="true">
+    <div class="mq-row"><span>Let's build what flies</span><i>✦</i><span>Let's build what flies</span><i>✦</i><span>Let's build what flies</span><i>✦</i><span>Let's build what flies</span><i>✦</i></div>
+    <div class="mq-row rev"><span class="o">Scan · Plan · Fly · Drive</span><i>✦</i><span class="o">Scan · Plan · Fly · Drive</span><i>✦</i><span class="o">Scan · Plan · Fly · Drive</span><i>✦</i><span class="o">Scan · Plan · Fly · Drive</span><i>✦</i></div>
+  </div>
+  <div class="wrap relative mt-16 grid gap-14 lg:grid-cols-12">
+    <div class="lg:col-span-6">
+      <header class="sec-head reveal"><span class="sec-num" aria-hidden="true">07</span><p class="sec-kicker"><b>07</b> Contact</p></header>
+      <h2 class="sr-only">Let's build what flies</h2>
+      <p class="lede reveal mt-8">Open to UAV integration, R&amp;D and air–ground autonomy roles, research collaborations and hard problems in multi-vehicle systems.</p>
+      <div class="reveal mt-10 grid max-w-md grid-cols-2 gap-6 font-mono text-[10px] uppercase tracking-[.16em] text-dim">
+        <p>Local time<br/><b class="mt-1 block font-display text-[1.4rem] font-semibold normal-case tracking-[-.01em] text-fg" id="clock">—</b></p>
+        <p>Based in<br/><b class="mt-1 block font-display text-[1.4rem] font-semibold normal-case tracking-[-.01em] text-fg">Chennai, IN</b></p>
+      </div>
+    </div>
+    <div class="lg:col-span-6 lg:pt-16">
+      <a href="mailto:karthikeyanm19112005@gmail.com" class="mail reveal" data-copy="karthikeyanm19112005@gmail.com" data-cursor="Write">
+        <span class="mail-k">Transmit to</span>
+        <span class="mail-v">karthikeyanm19112005<wbr/>@gmail.com</span>
+        <span class="mail-go" aria-hidden="true">↗</span>
+      </a>
+      <button class="copy reveal mt-4 font-mono text-[10px] uppercase tracking-[.16em] text-dim transition hover:text-ice" type="button" data-copy-btn>Copy address</button>
+      <div class="reveal mt-10 grid gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10 sm:grid-cols-3">
+        <a href="https://github.com/karthikeyan-manimaran" target="_blank" rel="noopener" class="ch">GitHub<span>↗</span></a>
+        <a href="https://www.linkedin.com/in/karthikeyan-manimaran" target="_blank" rel="noopener" class="ch">LinkedIn<span>↗</span></a>
+        <a href="assets/docs/Karthikeyan_Manimaran_CV.pdf" target="_blank" rel="noopener" class="ch">Résumé<span>↓</span></a>
+      </div>
     </div>
   </div>
 </section>
 </main>
 
-<footer class="border-t border-ink/10 bg-surface">
-  <details class="wrap pb-6 font-mono text-[10px] uppercase tracking-[.12em] text-dim/80"><summary class="cursor-pointer hover:text-ice">Photo credits</summary>
-    <p class="mt-3 max-w-4xl normal-case leading-relaxed tracking-normal">Some project backgrounds use photographs from Wikimedia Commons: aerial drone view — BLM Oregon &amp; Washington (public domain); medals — The White House (public domain); drone light show — Envagyokabela (CC BY-SA 4.0); programming code — Martin Vorel (CC BY-SA 4.0); MA Chidambaram Stadium — BCCI/Sportzpics (CC BY-SA 3.0); sunrise over karst mountains — Basile Morin (CC BY-SA 4.0); doctor with stethoscope — Shixart1985 (CC BY 2.0); study area — D00264450 (CC BY-SA 4.0). All are tinted and shown faintly. Every other image is my own work.</p></details>
-  <div class="wrap flex flex-col justify-between gap-3 py-7 font-mono text-[10px] uppercase tracking-[.16em] text-dim md:flex-row">
-    <span>© 2026 Karthikeyan Manimaran · Chennai, India</span>
-    <span class="flex gap-6"><a class="hover:text-ice" href="projects.html">Projects</a><a class="hover:text-ice" href="https://github.com/karthikeyan-manimaran" target="_blank" rel="noopener">GitHub</a><a class="hover:text-ice" href="#top">↑ Top</a></span>
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-word" aria-hidden="true">Manimaran</p>
+    <details class="pb-6 font-mono text-[10px] uppercase tracking-[.12em] text-dim/80"><summary class="cursor-pointer hover:text-ice">Photo credits</summary>
+      <p class="mt-3 max-w-4xl normal-case leading-relaxed tracking-normal">Some project backgrounds use photographs from Wikimedia Commons: aerial drone view — BLM Oregon &amp; Washington (public domain); medals — The White House (public domain); drone light show — Envagyokabela (CC BY-SA 4.0); programming code — Martin Vorel (CC BY-SA 4.0); MA Chidambaram Stadium — BCCI/Sportzpics (CC BY-SA 3.0); sunrise over karst mountains — Basile Morin (CC BY-SA 4.0); doctor with stethoscope — Shixart1985 (CC BY 2.0); study area — D00264450 (CC BY-SA 4.0). All are tinted and shown faintly. Every other image is my own work.</p></details>
+    <div class="flex flex-col justify-between gap-3 border-t border-ink/10 py-7 font-mono text-[10px] uppercase tracking-[.16em] text-dim md:flex-row">
+      <span>© 2026 Karthikeyan Manimaran · Chennai, India</span>
+      <span class="flex gap-6"><a class="hover:text-ice" href="projects.html">Projects</a><a class="hover:text-ice" href="https://github.com/karthikeyan-manimaran" target="_blank" rel="noopener">GitHub</a><a class="hover:text-ice" href="#top">↑ Top</a></span>
+    </div>
   </div>
 </footer>
 
-<script src="assets/js/main.js?v=85b5fee0"></script>
-<script src="assets/js/projects.js?v=18502b14"></script>
-<script src="assets/js/world.js?v=67bbd5c8" defer></script>
+<script src="assets/js/main.js?v=a156cde2"></script>
+<script src="assets/js/projects.js?v=2e71c7db"></script>
+<script src="assets/js/fx.js?v=70242170"></script>
+<script src="assets/js/world.js?v=433d5ae3" defer></script>
 </body>
 </html>

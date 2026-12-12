@@ -258,10 +258,10 @@ const num=p=>String(P_.indexOf(p)+1).padStart(2,'0');
 const playBtn=l=>`<button class="ov" aria-label="${l}"><span class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="5,3 19,12 5,21"/></svg></span><span class="lbl">${l}</span></button>`;
 
 function card(p){
-  const th=p.thumb?`<img src="${p.thumb}" alt="" loading="lazy" class="h-full w-full object-cover ${p.thumbPos||''} transition duration-700 group-hover:scale-[1.04]"/>`
+  const th=p.thumb?`<img src="${p.thumb}" alt="" loading="lazy" class="h-full w-full object-cover ${p.thumbPos||''}"/>`
     :`<div class="flex h-full w-full items-center justify-center p-8"><div class="h-full w-3/5 [&>svg]:h-full [&>svg]:w-full">${ART[p.art]||''}</div></div>`;
   return `<button class="pcard group reveal text-left ${p.feat?'md:col-span-2':''}" data-id="${p.id}" data-cat="${p.cat.join(' ')}" aria-label="Open ${p.title}">
-    <div class="relative overflow-hidden rounded-[4px] bg-surface ${p.feat?'aspect-[16/10] md:aspect-[21/9]':'aspect-[16/10]'}">${th}</div>
+    <div class="pc-media relative overflow-hidden bg-surface ${p.feat?'aspect-[16/10] md:aspect-[21/9]':'aspect-[16/10]'}">${th}<span class="pc-num" aria-hidden="true">${num(p)}</span><span class="pc-go" aria-hidden="true">↗</span></div>
     <div class="mt-4 flex items-baseline justify-between gap-4 font-mono text-[10px] uppercase tracking-[.18em] text-dim"><span><span class="text-ice">${num(p)}</span> · ${p.cat.map(c=>CAT[c]).join(' · ')}</span>${p.pill?`<span class="st ${stCls[p.status||'']}">${p.pill}</span>`:''}</div>
     <h3 class="mt-2 font-display text-[1.12rem] font-semibold leading-snug tracking-[-.015em] transition-colors group-hover:text-ice">${p.title}</h3>
     <p class="mt-2 max-w-xl text-sm leading-relaxed text-dim">${p.short}</p>
