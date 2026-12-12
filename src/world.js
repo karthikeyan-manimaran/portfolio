@@ -124,12 +124,12 @@ const terrainMat = new THREE.ShaderMaterial({
       col = mix(col, uLine, minor*0.20 + major*0.46 + g*0.06);
       /* LiDAR sweep around the drone */
       float d = length(vW.xz - uDrone.xz);
-      float ring = exp(-pow((d - uScan)/(0.9 + fwidth(d)*1.6), 2.0));
+      float ring = exp(-pow((d - uScan)/(0.5 + fwidth(d)*0.9), 2.0)) * smoothstep(6.0, 40.0, vD);
       float inside = step(d, uScan) * (1.0 - smoothstep(uScanMax*0.55, uScanMax, d));
       vec2 q = fract(vW.xz/2.6) - 0.5;
       float dots = (1.0 - smoothstep(0.05, 0.09, length(q))) * (1.0 - smoothstep(0.4, 1.0, fwidth(vW.x)/2.6));
       float trail = 1.0 - smoothstep(0.0, 34.0, uScan - d);
-      col = mix(col, uAccent, ring*0.7 + inside*(0.10*major + 0.12*minor + 0.10*dots + 0.10*trail*minor));
+      col = mix(col, uAccent, ring*0.45 + inside*(0.10*major + 0.12*minor + 0.10*dots + 0.10*trail*minor));
       /* soft shadow under the drone */
       col *= 1.0 - (0.55 - 0.25*uLight) * exp(-pow(length(vW.xz - uDrone.xz)/3.2, 2.0));
       float fog = smoothstep(uFogNear, uFogFar, vD);
@@ -274,11 +274,11 @@ const SHOTS = {
   none:        { pos: V(0, 7, -9),    look: V(0, -9, -80), fov: 56, veil: 0.18, shift: 0,    scan: 1, name: 'Terrain flythrough' },
   about:       { pos: V(-17, 7, -16), look: V(0, -2.2, 0), fov: 40, veil: 0.6, shift: 0.24, scan: 0.8, name: 'Inspection orbit' },
   capstone:    { orbit: 17, oh: 4.6, look: V(0, -3, 0), fov: 38, veil: 0.6, shift: 0.24, scan: 0.6, demo: 1, name: 'Tilt-mount demo' },
-  terrain:     { pos: V(0.01, 78, 14), look: V(0, 0, -10), fov: 48, veil: 0.5, shift: 0.18, scan: 1.6, name: 'Survey · top-down' },
+  terrain:     { pos: V(0.01, 78, 14), look: V(0, 0, -10), fov: 48, veil: 0.5, shift: 0.18, scan: 1.6, name: 'Survey, top-down' },
   demos:       { pos: V(0, 3.8, 14),  look: V(0, 1, -14),  fov: 52, veil: 0.6, shift: 0,    scan: 1, name: 'Chase cam' },
   projects:    { pos: V(34, 32, 36),  look: V(0, -2, -24), fov: 46, veil: 0.66, shift: 0,   scan: 1.3, name: 'Wide survey' },
   recognition: { pos: V(19, 3, -9),  look: V(0, -3.2, 0), fov: 38, veil: 0.64, shift: 0.38, scan: 0.8, name: 'Low pass' },
-  contact:     { pos: V(2, 1.6, -15), look: V(0, -3.4, 0), fov: 38, veil: 0.42, shift: -0.26, scan: 1, name: 'Hover · return' },
+  contact:     { pos: V(2, 1.6, -15), look: V(0, -3.4, 0), fov: 38, veil: 0.42, shift: -0.26, scan: 1, name: 'Hover, return' },
 };
 const sections = [...document.querySelectorAll('[data-bg]')];
 const shotFor = (el) => SHOTS[el.dataset.bg] || SHOTS.projects;
@@ -343,17 +343,6 @@ function applyTheme() {
   draw();
 }
 new MutationObserver(applyTheme).observe(doc, { attributes: true, attributeFilter: ['data-theme'] });
-
-/* ---------- HUD ---------- */
-const hud = document.createElement('div');
-hud.id = 'hud';
-hud.setAttribute('aria-hidden', 'true');
-hud.innerHTML = '<span class="hud-dot"></span><b data-k="name"></b><span data-k="alt"></span><span data-k="spd"></span><span data-k="hdg"></span><span data-k="pts"></span>';
-document.body.appendChild(hud);
-const hk = {}; hud.querySelectorAll('[data-k]').forEach((e) => (hk[e.dataset.k] = e));
-const foot = document.querySelector('footer');
-if (foot) new IntersectionObserver(([e]) => hud.classList.toggle('off', e.isIntersecting)).observe(foot);
-let hudT = 0, pts = 0;
 
 /* ---------- size ---------- */
 let W = 0, H = 0;
@@ -430,17 +419,6 @@ function update(dt) {
   sun.position.copy(drone.position).add(V(-30, 60, 20)); sun.target.position.copy(drone.position);
   rim.position.copy(drone.position).add(V(0, -1.2, 0));
 
-  // HUD at ~8 Hz
-  hudT += dt; pts += dt * 41000;
-  if (hudT > 0.12 || first) {
-    hudT = 0;
-    hud.classList.toggle('top', scrollY < innerHeight * 0.6);
-    hk.name.textContent = s.name;
-    hk.alt.textContent = 'ALT ' + ((st.alt - height(x, st.z)) * 0.6).toFixed(1) + ' m';
-    hk.spd.textContent = 'SPD ' + (SPEED * 0.6).toFixed(1) + ' m/s';
-    hk.hdg.textContent = 'HDG ' + String(Math.round(((-st.yaw * 180 / Math.PI) % 360 + 360) % 360)).padStart(3, '0') + '°';
-    hk.pts.textContent = 'LIDAR ' + (pts / 1e6).toFixed(2) + 'M pts';
-  }
   first = false;
 }
 function draw() { if (W) { update(0); renderer.render(scene, camera); } }

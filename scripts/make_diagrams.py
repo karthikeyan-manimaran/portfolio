@@ -33,7 +33,7 @@ arch=DEFS+f'''
 <rect x="174" y="98" width="292" height="148" rx="14" class="reg"/>
 <text x="186" y="116" class="s hi">TILT-COMPENSATION LOOP</text><text x="186" y="234" class="s">outer loop around PX4</text>
 {node(20,16,140,40,'RC receiver')}
-{node(20,130,140,84,'Pixhawk 6C Mini','PX4 · IMU|estimator')}
+{node(20,130,140,84,'Pixhawk 6C Mini','PX4, IMU|estimator')}
 {node(190,130,140,84,'Raspberry Pi 5','Ubuntu 24.04|ROS 2 + MAVROS',True)}
 {node(360,130,92,84,'PCA9685','16-ch PWM',True)}
 {node(490,48,100,56,'Roll servos','4 × MG995')}
@@ -48,15 +48,15 @@ arch=DEFS+f'''
 
 # ---------- 2. hybrid controller ----------
 hyb=DEFS+f'''
-{node(20,14,170,52,'IMU message','attitude · rates')}
-{node(215,14,180,52,'Flight phase','GROUND · TAKEOFF|FLIGHT · LANDING')}
+{node(20,14,170,52,'IMU message','attitude, rates')}
+{node(215,14,180,52,'Flight phase','GROUND, TAKEOFF|FLIGHT, LANDING')}
 {node(430,14,130,52,'rel_alt','lockout?')}
-{node(20,150,170,66,'Source A','IMU · P-only|+ rate damping',True)}
+{node(20,150,170,66,'Source A','IMU, P-only|+ rate damping',True)}
 {node(215,150,170,66,'Source B','PX4 control × scale|+ rate damping',True)}
 {node(410,150,170,66,'Lockout','IMU tilt off|pitch hold only')}
 {arrow('M105 68V148','l la')}
-{arrow('M252 68V130H150V148','l')}<text x="196" y="86" class="s bg" text-anchor="middle">GROUND · TAKEOFF</text><text x="196" y="98" class="s bg" text-anchor="middle">LANDING, or</text><text x="196" y="110" class="s bg" text-anchor="middle">stream stale</text>
-{arrow('M300 68V148','l la')}<text x="308" y="100" class="s bg">FLIGHT · armed</text><text x="308" y="112" class="s bg">stream &lt; 0.30 s</text>
+{arrow('M252 68V130H150V148','l')}<text x="196" y="86" class="s bg" text-anchor="middle">GROUND, TAKEOFF</text><text x="196" y="98" class="s bg" text-anchor="middle">LANDING, or</text><text x="196" y="110" class="s bg" text-anchor="middle">stream stale</text>
+{arrow('M300 68V148','l la')}<text x="308" y="100" class="s bg">FLIGHT, armed</text><text x="308" y="112" class="s bg">stream &lt; 0.30 s</text>
 {arrow('M495 68V148','l')}<text x="503" y="112" class="s bg">above 2.0 m</text>
 {node(150,254,300,40,'Axis clamp 40° → vector clamp 40°')}
 {arrow('M105 218C105 238 230 238 230 252','l la')}
@@ -87,7 +87,7 @@ lat=f'''{grid}
 <path d="{stair(ema)}" class="l la" style="stroke-width:2.6"/>
 <text x="{X0+4}" y="{Y1+34}" class="s">time (ms) at 50 Hz</text>
 <g transform="translate({px(228):.1f} {py(0.46):.1f})"><circle cx="-10" cy="-4" r="4" fill="rgb(var(--steel))"/><text class="t" style="fill:rgb(var(--steel))">10-sample average</text><text y="14" class="s">avg delay 90 ms</text></g>
-<g transform="translate({px(176):.1f} {py(0.17):.1f})"><circle cx="-10" cy="-4" r="4" fill="rgb(var(--ice))"/><text class="t" style="fill:rgb(var(--ice))">EMA · α = 0.75</text><text y="14" class="s">avg delay 6.7 ms</text><text y="26" class="s">90 % in 2 samples</text></g>
+<g transform="translate({px(176):.1f} {py(0.17):.1f})"><circle cx="-10" cy="-4" r="4" fill="rgb(var(--ice))"/><text class="t" style="fill:rgb(var(--ice))">EMA, α = 0.75</text><text y="14" class="s">avg delay 6.7 ms</text><text y="26" class="s">90 % in 2 samples</text></g>
 <text x="{px(step)-8:.1f}" y="{py(1)+14:.1f}" class="s" text-anchor="end">input step</text>'''
 
 # ---------- 4. flight phases ----------
@@ -106,8 +106,8 @@ ph=DEFS+f'''
 {arrow(f'M{gx(2)[1]} 102H{gx(2)[0]}','l')}<text x="{gc(2)}" y="118" class="s" text-anchor="middle">thr &gt; 1550</text>
 {arrow(f'M{gx(0)[1]} 102H{gx(0)[0]}','l')}<text x="{gc(0)}" y="118" class="s" text-anchor="middle">thr at min</text>
 <g stroke="{FS}" stroke-opacity=".55" stroke-dasharray="3 4" fill="none"><path d="M{XS[0]+BW/2} 122V180M{XS[1]+BW/2} 122V180M{XS[2]+BW/2} 122V180M{XS[3]+BW/2} 122V180"/></g>
-<rect x="10" y="180" width="580" height="44" rx="22" class="fs"/><text x="300" y="206" class="t" text-anchor="middle" style="fill:{FS}">FAILSAFE · reachable from any state · a watchdog trip latches it</text>
-<text x="10" y="252" class="s">thr = throttle pulse width (µs)  ·  RC signal lost &gt; 0.5 s → back to GROUND</text>'''
+<rect x="10" y="180" width="580" height="44" rx="22" class="fs"/><text x="300" y="206" class="t" text-anchor="middle" style="fill:{FS}">FAILSAFE, reachable from any state, a watchdog trip latches it</text>
+<text x="10" y="252" class="s">thr = throttle pulse width (µs), RC signal lost &gt; 0.5 s → back to GROUND</text>'''
 
 # =====================================================================
 # Portrait (phone) versions — drawn for a 360-wide viewBox so they fit the screen
@@ -116,8 +116,8 @@ m_arch = DEFS + f"""
 <rect x="14" y="178" width="332" height="236" rx="14" class="reg"/>
 <text x="28" y="198" class="s hi">TILT-COMPENSATION LOOP</text><text x="28" y="404" class="s">outer loop around PX4</text>
 {node(110,8,140,38,'RC receiver')}
-{node(50,84,260,64,'Pixhawk 6C Mini','PX4 · IMU · estimator')}
-{node(50,214,260,64,'Raspberry Pi 5','Ubuntu 24.04 · ROS 2 + MAVROS',True)}
+{node(50,84,260,64,'Pixhawk 6C Mini','PX4, IMU, estimator')}
+{node(50,214,260,64,'Raspberry Pi 5','Ubuntu 24.04, ROS 2 + MAVROS',True)}
 {node(50,324,260,56,'PCA9685','16-ch PWM',True)}
 {node(14,452,150,52,'Roll servos','4 × MG995')}
 {node(196,452,150,52,'Pitch servos','4 × MG995')}
@@ -131,9 +131,9 @@ m_arch = DEFS + f"""
 
 m_hyb = DEFS + f"""
 {node(8,8,108,50,'IMU','attitude|rates')}
-{node(126,8,108,50,'Flight phase','GROUND · TAKEOFF|FLIGHT · LANDING')}
+{node(126,8,108,50,'Flight phase','GROUND, TAKEOFF|FLIGHT, LANDING')}
 {node(244,8,108,50,'rel_alt','lockout?')}
-{node(8,132,108,70,'Source A','IMU · P-only|+ rate damping',True)}
+{node(8,132,108,70,'Source A','IMU, P-only|+ rate damping',True)}
 {node(126,132,108,70,'Source B','PX4 × scale|+ rate damping',True)}
 {node(244,132,108,70,'Lockout','IMU tilt off|pitch hold')}
 {arrow('M62 60V130','l la')}
@@ -147,8 +147,8 @@ m_hyb = DEFS + f"""
 {node(80,328,200,38,'8 servos on the PCA9685','',True)}
 {arrow('M180 300V326','l la flow')}
 <text x="8" y="402" class="s hi">WHEN EACH SOURCE IS USED</text>
-<text x="8" y="420" class="s"><tspan class="bd2">1</tspan>  GROUND · TAKEOFF · LANDING, or</text><text x="25" y="433" class="s">stream stale</text>
-<text x="8" y="452" class="s"><tspan class="bd2">2</tspan>  FLIGHT · armed · stream &lt; 0.30 s</text>
+<text x="8" y="420" class="s"><tspan class="bd2">1</tspan>  GROUND, TAKEOFF, LANDING, or</text><text x="25" y="433" class="s">stream stale</text>
+<text x="8" y="452" class="s"><tspan class="bd2">2</tspan>  FLIGHT, armed, stream &lt; 0.30 s</text>
 <text x="8" y="470" class="s"><tspan class="bd2">3</tspan>  above 2.0 m: IMU tilt off</text>"""
 
 
@@ -172,7 +172,7 @@ def chart_m():
 <path d="{stair(ma)}" class="l" style="stroke:rgb(var(--steel));stroke-dasharray:6 4;stroke-width:1.8"/>
 <path d="{stair(ema)}" class="l la" style="stroke-width:2.6"/>
 <text x="{X0}" y="{Y1+32}" class="s">time (ms) at 50 Hz</text>
-<line x1="8" y1="252" x2="30" y2="252" class="l la" style="stroke-width:2.6"/><text x="38" y="256" class="t">EMA · α = 0.75</text><text x="38" y="271" class="s">avg delay 6.7 ms · 90 % in 2 samples</text>
+<line x1="8" y1="252" x2="30" y2="252" class="l la" style="stroke-width:2.6"/><text x="38" y="256" class="t">EMA, α = 0.75</text><text x="38" y="271" class="s">avg delay 6.7 ms, 90 % in 2 samples</text>
 <line x1="8" y1="296" x2="30" y2="296" class="l" style="stroke:rgb(var(--steel));stroke-dasharray:6 4;stroke-width:1.8"/><text x="38" y="300" class="t" style="fill:rgb(var(--steel))">10-sample average</text><text x="38" y="315" class="s">avg delay 90 ms</text>
 <line x1="8" y1="340" x2="30" y2="340" class="l" style="stroke:rgb(var(--dim));opacity:.7"/><text x="38" y="344" class="t" style="fill:rgb(var(--dim))">input step</text>"""
 
@@ -194,7 +194,7 @@ m_ph = DEFS + f"""
 {arrow('M200 166V228','l la flow')}<text x="210" y="196" class="s">&gt; 1 s and</text><text x="210" y="209" class="s">thr &gt; 1550</text>
 {arrow('M200 276V338','l la flow')}<text x="210" y="312" class="s">thr &lt; 1450</text>
 {arrow('M160 338V276','l')}<text x="150" y="312" class="s" text-anchor="end">thr &gt; 1550</text>
-<rect x="14" y="430" width="332" height="58" rx="29" class="fs"/><text x="180" y="455" class="t" text-anchor="middle" style="fill:{FS}">FAILSAFE · any state</text><text x="180" y="472" class="s" text-anchor="middle" style="fill:{FS}">a watchdog trip latches it</text>
+<rect x="14" y="430" width="332" height="58" rx="29" class="fs"/><text x="180" y="455" class="t" text-anchor="middle" style="fill:{FS}">FAILSAFE, any state</text><text x="180" y="472" class="s" text-anchor="middle" style="fill:{FS}">a watchdog trip latches it</text>
 <path d="M54 362V430" class="l" style="stroke:{FS};opacity:.5" stroke-dasharray="3 4"/>
 <text x="14" y="512" class="s">thr = throttle pulse width (µs)</text><text x="14" y="526" class="s">RC signal lost &gt; 0.5 s → back to GROUND</text>"""
 

@@ -148,7 +148,7 @@ function simUpdate(p,now){
     sim.arc.style.opacity=sim.arcT.style.opacity=1-ease(p3)*1.6;
   }else{sim.arc.setAttribute('d','');sim.arcT.textContent=''}
   const ch=p<.34?0:p<.68?1:2;
-  sim.tag.textContent=['PHASE 1 · LANDED ON A SLOPE — THRUST LEANS','PHASE 2 · MOUNTS COUNTER-TILT','PHASE 3 · LIFT-OFF, THRUST VERTICAL'][ch];
+  sim.tag.textContent=['Phase 1: landed on a slope, thrust leans','Phase 2: mounts counter-tilt','Phase 3: lift-off with vertical thrust'][ch];
   sim.r.slope&&(sim.r.slope.textContent=slope.toFixed(1)+'°');
   sim.r.err&&(sim.r.err.textContent=err.toFixed(1)+'°',sim.r.err.style.color=err>2?'rgb(var(--bad))':'');
   sim.r.tilt&&(sim.r.tilt.textContent=tilt.toFixed(1)+'°');
@@ -208,19 +208,6 @@ if(cbtn&&mail)cbtn.addEventListener('click',()=>{
   const done=ok=>{cbtn.textContent=ok?'Copied ✓':'Press Ctrl+C';setTimeout(()=>cbtn.textContent='Copy address',1800)};
   if(navigator.clipboard)navigator.clipboard.writeText(mail.dataset.copy).then(()=>done(true),()=>done(false));else done(false);
 });
-
-/* ---------- waypoint rail + HUD corners ---------- */
-const wps=$$('section[data-wp]');
-if(wps.length){
-  const rail=document.createElement('nav');rail.className='wp-rail';rail.setAttribute('aria-label','Section waypoints');
-  rail.innerHTML=wps.map((s,i)=>`<a href="#${s.id}"><i></i><span>WP-${String(i).padStart(2,'0')} · ${s.dataset.wp}</span></a>`).join('');
-  document.body.appendChild(rail);
-  const links=$$('a',rail);
-  const wpIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const k=wps.indexOf(e.target);
-    links.forEach((a,i)=>{a.classList.toggle('on',i===k);a.classList.toggle('done',i<k)})}),{rootMargin:'-45% 0px -50% 0px'});
-  wps.forEach(s=>wpIO.observe(s));
-}
-['tl','tr','bl','br'].forEach(c=>{const d=document.createElement('i');d.className='hud-c '+c;d.setAttribute('aria-hidden','true');document.body.appendChild(d)});
 
 /* ---------- nav pill glow ---------- */
 const pill=$('.navpill'),glow=$('.navpill-glow');
