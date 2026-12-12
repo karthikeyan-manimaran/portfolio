@@ -1,6 +1,6 @@
 /** Tailwind config — "Night Flight" theme: obsidian stage · crimson signal · chrome silver · wide display type */
 module.exports = {
-  content: ['./index.html', './projects.html', './assets/js/**/*.js'],
+  content: ['./index.html', './projects.html', './project.html', './assets/js/**/*.js'],
   theme: {
     extend: {
       colors: {

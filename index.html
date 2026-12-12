@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link rel="preload" as="image" href="assets/img/capstone/drone-cutout.webp" type="image/webp"/>
-<link rel="stylesheet" href="assets/css/tw.css?v=c74a358f"/>
+<link rel="stylesheet" href="assets/css/tw.css?v=cc3eae7f"/>
 </head>
 <body>
 
@@ -150,7 +150,7 @@
     <div class="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
       <h2 class="h-sec lg:col-span-8">A quadrotor that <span class="hl">tilts its thrust</span> to take off and land on slopes.</h2>
       <div class="reveal flex flex-wrap items-end gap-6 lg:col-span-4 lg:justify-end">
-        <button class="btn btn-ice" data-open="capstone" data-cursor="Open">Full case file</button>
+        <a class="btn btn-ice" href="project.html?id=capstone" data-cursor="Open">Full case file</a>
         <a class="link" href="assets/docs/Capstone_Report_Adaptive_Tilt_UAV.pdf" target="_blank" rel="noopener">88-page report (PDF)</a>
       </div>
     </div>
@@ -463,7 +463,7 @@
             <button class="shot" data-zoom="assets/img/projects/terrain_captures.jpg" data-cap="The 11×11 capture grid" data-cursor="View"><img src="assets/img/projects/terrain_captures.jpg" alt="Grid of 121 captured camera frames" loading="lazy"/><span class="cap">11×11 capture grid</span></button>
             <button class="shot" data-zoom="assets/img/projects/terrain_lidar.jpg" data-cap="Merged LiDAR terrain cloud (vertical scale ×7)" data-cursor="View"><img src="assets/img/projects/terrain_lidar_sq.jpg" alt="Merged LiDAR point cloud of the terrain" loading="lazy"/><span class="cap">LiDAR cloud, ×7 vertical</span></button>
           </div>
-          <button class="link mt-8" data-open="terrain" data-cursor="Open">Project details</button>
+          <a class="link mt-8" href="project.html?id=terrain" data-cursor="Open">Project details</a>
         </div>
       </article>
 
@@ -504,7 +504,7 @@
           <video preload="none" playsinline loop muted poster="assets/img/slam/slam_terminal.jpg"><source src="assets/video/slam_demo.webm" type="video/webm"/></video><div class="bar"></div>
           <button class="ov" aria-label="Play SLAM demo" data-cursor="Play"><span class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="5,3 19,12 5,21"/></svg></span><span class="lbl">SLAM on Jetson</span></button>
         </div>
-        <div class="reel-meta"><div><h3>GPS-denied 3D SLAM</h3><p>RealSense D435i + RTAB-Map + MAVROS on a Jetson Nano. ~6 FPS loop closure, &lt;5 cm drift over 20 m.</p><button class="link mt-4" data-open="slam" data-cursor="Open">Case file</button></div></div>
+        <div class="reel-meta"><div><h3>GPS-denied 3D SLAM</h3><p>RealSense D435i + RTAB-Map + MAVROS on a Jetson Nano. ~6 FPS loop closure, &lt;5 cm drift over 20 m.</p><a class="link mt-4" href="project.html?id=slam" data-cursor="Open">Case file</a></div></div>
       </article>
       <article class="reel-card">
         <div class="vf">
@@ -512,14 +512,14 @@
           <video preload="none" playsinline loop muted poster="assets/img/uav/drone_poster.jpg"><source src="assets/video/demo2.mp4" type="video/mp4"/></video><div class="bar"></div>
           <button class="ov" aria-label="Play flight demo" data-cursor="Play"><span class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="5,3 19,12 5,21"/></svg></span><span class="lbl">Flight demo</span></button>
         </div>
-        <div class="reel-meta"><div><h3>UAV over a UGV target</h3><p>Holybro X650 hovering and approaching the RHINO UGV in the VIT indoor arena — PX4 + MAVROS + ROS&nbsp;2 on real hardware.</p><button class="link mt-4" data-open="uavhw" data-cursor="Open">Case file</button></div></div>
+        <div class="reel-meta"><div><h3>UAV over a UGV target</h3><p>Holybro X650 hovering and approaching the RHINO UGV in the VIT indoor arena — PX4 + MAVROS + ROS&nbsp;2 on real hardware.</p><a class="link mt-4" href="project.html?id=uavhw" data-cursor="Open">Case file</a></div></div>
       </article>
       <article class="reel-card">
-        <button class="vf group block w-full" data-open="uavugv" aria-label="Open the UAV–UGV case file" data-cursor="Open">
+        <a class="vf group block w-full" href="project.html?id=uavugv" aria-label="Open the UAV–UGV case file" data-cursor="Open">
           <span class="rec">First outdoor run</span>
           <img src="assets/img/ugv/flight.jpg" alt="Drone flying over the UGV outdoors" loading="lazy" class="transition duration-700 [object-position:50%_12%] group-hover:scale-[1.04]"/>
-        </button>
-        <div class="reel-meta"><div><h3>Air–ground UAV–UGV team</h3><p>The drone scans, the UGV plans: it builds a heightmap, fits planes with PCA and runs A*. 0.71 s per live cycle, aborts verified in simulation, first outdoor run done.</p><button class="link mt-4" data-open="uavugv" data-cursor="Open">Case file</button></div></div>
+        </a>
+        <div class="reel-meta"><div><h3>Air–ground UAV–UGV team</h3><p>The drone scans, the UGV plans: it builds a heightmap, fits planes with PCA and runs A*. 0.71 s per live cycle, aborts verified in simulation, first outdoor run done.</p><a class="link mt-4" href="project.html?id=uavugv" data-cursor="Open">Case file</a></div></div>
       </article>
       <a class="reel-end" href="projects.html" data-cursor="Go"><b>See all 17 projects</b></a>
     </div>
@@ -558,7 +558,7 @@
           <p class="hn-ev">L&amp;T × Innova Makeathon, 40+ teams</p>
           <h3>Code Optimizer AI, which earned an L&amp;T internship offer</h3>
           <p class="hn-d">AST parsing and ML to surface inefficiencies, anti-patterns and bugs across JS, TS, Python, Java and C++, with live WebSocket suggestions and a side-by-side optimized diff.</p>
-          <p class="hn-l"><button class="link" data-open="codeopt" data-cursor="Open">Case file</button><a href="https://github.com/karthikeyan-manimaran/code-optimizer-AI" target="_blank" rel="noopener" class="link">GitHub</a></p>
+          <p class="hn-l"><a class="link" href="project.html?id=codeopt" data-cursor="Open">Case file</a><a href="https://github.com/karthikeyan-manimaran/code-optimizer-AI" target="_blank" rel="noopener" class="link">GitHub</a></p>
         </div>
       </article>
       <article>
@@ -611,7 +611,7 @@
 </footer>
 
 <script src="assets/js/main.js?v=a156cde2"></script>
-<script src="assets/js/projects.js?v=f27d2851"></script>
+<script src="assets/js/projects.js?v=3bc14a56"></script>
 <script src="assets/js/fx.js?v=ad66da62"></script>
 <script src="assets/js/world.js?v=d8bdb6f0" defer></script>
 </body>

@@ -1,4 +1,4 @@
-/* Project data + card grid + detail drawer. Used by index.html (featured subset) and projects.html (all). */
+/* Project data, card grids, and the per-project case page (project.html?id=…). */
 (function(){
 'use strict';
 const GH='https://github.com/karthikeyan-manimaran/';
@@ -35,15 +35,15 @@ const P_ = [
   {t:'Hybrid tilt controller',items:['<b>Leaves motor speed to PX4</b> — only vectors thrust','Source A: IMU-direct, P-only + gyro rate damping, Source B: Pixhawk-driven, with <b>0.30 s stale-data fallback</b>','EMA filter (α = 0.75), bias subtraction, 3° deadband, gain + clamp, mirrored servo map','<b>Altitude lockout</b> (2.0 m / 1.0 m hysteresis) and a GROUND → TAKEOFF → FLIGHT → LANDING state machine']},
   {t:'Engineering findings',am:1,items:['<b>Latency root-caused</b> to a 1,200 B/s MAVLink stream cap vs ~8,800 B/s needed, a 10-sample moving average and console logging — fixed all three','<b>Yaw drift isolated</b>: PX4 and the tilt loop were correcting the same axes (stable loop-off, drifting loop-on)','A takeoff crash was traced to spin-up vibration → angle & gyro deadbands and reduced takeoff damping']},
   {t:'Safety & verification',items:['Watchdog: stale IMU, stalled loop or 75° attitude trip → servos to neutral + request POSCTL','Staged bring-up: props off → hand-tilt → tethered → free flight','CSV flight logging with a combined plot of attitude, commanded tilt, relative altitude, control source and phase']},
-  {t:'Status — honest version',am:1,items:['Bench mechanism + low-latency controller: <b>working</b>','Indoor IMU-only hover: <b>stable</b>, no visible servo twitch','Final hybrid controller: <b>flown</b>; measured results being compiled','10-test plan with pass criteria and risk analysis written up in the report']}
+  {t:'Current status',am:1,items:['Bench mechanism + low-latency controller: <b>working</b>','Indoor IMU-only hover: <b>stable</b>, no visible servo twitch','Final hybrid controller: <b>flown</b>; measured results being compiled','10-test plan with pass criteria and risk analysis written up in the report']}
  ],
- flow:{label:'// Control architecture',boxes:[['Pixhawk 6C Mini','PX4, attitude'],['UART','MAVLink'],['Raspberry Pi 5','ROS 2 + MAVROS'],['Hybrid tilt ctrl','EMA, deadband, clamp'],['PCA9685','I²C → PWM'],['8 × MG995','4 pan-tilt motors',1]]},
+ flow:{label:'Control architecture',boxes:[['Pixhawk 6C Mini','PX4, attitude'],['UART','MAVLink'],['Raspberry Pi 5','ROS 2 + MAVROS'],['Hybrid tilt ctrl','EMA, deadband, clamp'],['PCA9685','I²C → PWM'],['8 × MG995','4 pan-tilt motors',1]]},
  media:[
   {src:C+'bench.jpg',cap:'Hand-tilt test, props off (Fig 5.1)'},{src:C+'indoor.jpg',cap:'Indoor hover in netted arena (Fig 5.2)'},{src:C+'outdoor.jpg',cap:'Outdoor flight tests (Fig 5.3)'},{src:C+'concept.jpg',light:1,cap:'Concept: fixed vs pan-tilt motors on a slope'},
   {src:C+'arch.jpg',light:1,cap:'System architecture'},{src:C+'layout.jpg',light:1,cap:'Motor layout, spin & PCA9685 channels'},{src:C+'brackets.jpg',cap:'CAD — pan-tilt bracket'},{src:C+'servo.jpg',light:1,cap:'Bench-found servo limits'},
   {src:C+'hybrid.jpg',light:1,cap:'Final hybrid controller sources'},{src:C+'phases.jpg',light:1,cap:'Flight-phase state machine'},{src:C+'filter.jpg',light:1,cap:'EMA vs 10-sample average'},{src:C+'flightlog.jpg',light:1,cap:'Flight log of one run (Fig 5.5)'}
  ],
- note:['STACK //','PX4, Pixhawk 6C Mini, Raspberry Pi 5, ROS 2 Jazzy, MAVROS, PCA9685, MG995, 3D-printed brackets, Python']},
+ note:['Stack','PX4, Pixhawk 6C Mini, Raspberry Pi 5, ROS 2 Jazzy, MAVROS, PCA9685, MG995, 3D-printed brackets, Python']},
 
 /* ---------------- 02 UAV–UGV ---------------- */
 {id:'uavugv',title:'Air–Ground Cooperative Path Planning for a UAV–UGV Team',short:'A drone scouts the terrain; a Jetson-powered UGV turns the point cloud into a safe path — all on embedded boards over a fault-tolerant link.',
@@ -58,13 +58,13 @@ const P_ = [
   {t:'Verification (mock PX4 + dry-run UGV)',items:['Six scenarios: normal run, obstacle detour, stale paths ignored, planning failure, <b>drone abort stops UGV within 1 ms</b>, link loss','Synthetic D455 terrain: <b>0 false acceptances / 0 false rejections</b> in the normal configuration','Cycle times: 1.03 s (RPLiDAR pipeline on board), 3.58 s (D455 batch), 0.71 s (live loop)']},
   {t:'Hardware & status',am:1,items:['Drone: Raspberry Pi + Pixhawk (PX4), UGV: Jetson Xavier NX + MPU6050 heading + L298N driver','<b>First outdoor run</b> of both vehicles completed on the boards','Future work: RealSense capture, shared localisation, full field trials']}
  ],
- flow:{label:'// Plan → fly → drive loop',boxes:[['Drone scans','D455 → .ply'],['TCP + SHA-256','Pi → Jetson'],['ugvnav','heightmap, PCA, A*'],['Path + ack','Jetson → Pi'],['PX4 OFFBOARD','drone flies path'],['UGV follows','IMU-guided',1]]},
+ flow:{label:'Plan, fly, drive loop',boxes:[['Drone scans','D455 → .ply'],['TCP + SHA-256','Pi → Jetson'],['ugvnav','heightmap, PCA, A*'],['Path + ack','Jetson → Pi'],['PX4 OFFBOARD','drone flies path'],['UGV follows','IMU-guided',1]]},
  media:[
   {src:U+'arch.jpg',light:1,cap:'Two-computer system architecture'},{src:U+'pipeline.jpg',light:1,cap:'ugvnav planning pipeline'},{src:U+'sequence.jpg',light:1,cap:'Message sequence incl. abort paths'},{src:U+'drone.jpg',cap:'Drone build — Pi, Pixhawk, D455'},
   {src:U+'ugv.jpg',cap:'Jetson-powered UGV'},{src:U+'flight.jpg',cap:'First outdoor run — drone over the UGV'},{src:U+'cloud1.jpg',cap:'Terrain point cloud'},{src:U+'cloud3.jpg',cap:'Terrain with traversability'},
   {src:U+'path.jpg',cap:'A* path through the heightmap'},{src:U+'timing.jpg',light:1,cap:'Planning-cycle timings'},{src:U+'falserej.jpg',light:1,cap:'False rejections 16 → 0'},{src:U+'throughput.jpg',light:1,cap:'TCP vs MAVROS throughput'}
  ],
- note:['STACK //','PX4 OFFBOARD, ROS 2 Jazzy, MAVROS, Raspberry Pi, Jetson Xavier NX (JetPack 5), RealSense D455, MPU6050, Python — documented in an IEEE-format paper']},
+ note:['Stack','PX4 OFFBOARD, ROS 2 Jazzy, MAVROS, Raspberry Pi, Jetson Xavier NX (JetPack 5), RealSense D455, MPU6050, Python — documented in an IEEE-format paper']},
 
 /* ---------------- 03 AERIAL TERRAIN MAPPER ---------------- */
 {id:'terrain',title:'Aerial Terrain Mapper — Drone LiDAR & Orthomosaic Pipeline',short:'PX4 SITL + ROS 2 + Gazebo pipeline: waypoint survey grids, a 64-beam 3D LiDAR, and gap-free terrain reconstruction — now flying on a drone.',
@@ -77,12 +77,12 @@ const P_ = [
   {t:'Engineering fixes',am:1,items:['Matched <b>BEST_EFFORT QoS</b> between MAVROS and sensor subscriptions — stopped silently dropped data','Fixed an <b>inverted sensor-to-world axis</b>, verified against a single-peak mountain world','Pinned <code>numpy&lt;2</code> to avoid a cv_bridge break; tracked down memory growth in long runs']},
   {t:'Simulation to hardware',items:['<b>Autonomous point-to-point waypoint flight now works on the drone</b>; capture + stitching integration is the next release','Reconstructed clouds verified at the ground station; <b>feature-extraction pathfinding</b> finds traversable paths for UGV deployment','Started bring-up of a new UAV: Jetson Orin Nano + Pixhawk 6X on an EFT airframe']}
  ],
- flow:{label:'// Pipeline',boxes:[['Survey grid','11×11 waypoints'],['PX4 SITL','Gazebo worlds'],['LiDAR + camera','timestamped'],['World transform','sensor → map'],['Stitch','median-per-cell'],['3D map + mosaic','RViz2',1]]},
+ flow:{label:'Pipeline',boxes:[['Survey grid','11×11 waypoints'],['PX4 SITL','Gazebo worlds'],['LiDAR + camera','timestamped'],['World transform','sensor → map'],['Stitch','median-per-cell'],['3D map + mosaic','RViz2',1]]},
  media:[
   {src:PJ+'terrain_ortho.jpg',cap:'Orthomosaic stitched from the 121 camera captures'},
   {src:PJ+'terrain_captures.jpg',cap:'The 11×11 capture grid — one frame per waypoint'},
   {src:PJ+'terrain_lidar.jpg',cap:'Merged LiDAR terrain cloud (vertical scale ×7)'}],
- note:['STATUS //','Simulation complete and published; hardware capture + stitching integration in progress. Images are outputs of the pipeline from my own runs.']},
+ note:['Status','Simulation complete and published; hardware capture + stitching integration in progress. Images are outputs of the pipeline from my own runs.']},
 
 /* ---------------- 04 DUALLINK GCS ---------------- */
 {id:'duallink',title:'DualLink GCS — Dual-Link Ground Control Station',short:'Browser + Android ground control station that talks MAVLink over Wi-Fi and the RC radio at once, and fails over between them automatically.',
@@ -97,13 +97,13 @@ const P_ = [
   {t:'Engineering',items:['<b>MAVLink codec in JavaScript</b>, generated from the official XML and cross-checked against pymavlink on 276 messages','No build step; every script verified to parse as ES2018 so it runs in the H12\'s <b>Chrome 66</b> WebView','<b>Android app</b> (Java WebView): starts the handset radio bridge, turns Wi-Fi power saving off (it adds 100–600 ms per packet)','Map tiles cached through the bridge for <b>offline use</b> in the field']},
   {t:'Verified so far',am:1,items:['<b>Hardware:</b> Pixhawk 6X + Jetson Orin Nano + Skydroid H12 — both links live in the app with automatic switching, full parameter download and writes, autostart after reboot','<b>PX4 SITL in headless Chrome:</b> Wi-Fi bridge killed in flight → failover to radio → RTL and landing over radio → switch back','Not yet: a full outdoor flight on the reference build, and ArduPilot hardware (plugin follows its documented behaviour)']}
  ],
- flow:{label:'// Two links, one vehicle',boxes:[['Pixhawk 6X','PX4 1.17'],['Wi-Fi + 2.4 GHz RF','two MAVLink paths'],['Link bridges','serial ↔ WebSocket'],['Link manager','health, RTT, failover'],['MAVLink codec','JavaScript'],['DualLink GCS','browser / Android',1]]},
+ flow:{label:'Two links, one vehicle',boxes:[['Pixhawk 6X','PX4 1.17'],['Wi-Fi + 2.4 GHz RF','two MAVLink paths'],['Link bridges','serial ↔ WebSocket'],['Link manager','health, RTT, failover'],['MAVLink codec','JavaScript'],['DualLink GCS','browser / Android',1]]},
  media:[
   {src:PJ+'duallink_fly.jpg',cap:'Fly view: radio and Wi-Fi links both live (toolbar), map, PFD and telemetry'},
   {src:PJ+'duallink_links.jpg',cap:'Settings → Links: both bridges found automatically, Wi-Fi primary'},
   {src:PJ+'duallink_failover.jpg',cap:'Wi-Fi bridge stopped: the radio link takes over as primary'},
   {src:PJ+'duallink_params.jpg',cap:'Params: 956 parameters loaded in 1.0 s with descriptions from the vehicle'}],
- note:['STACK //','JavaScript (no build), Python bridge (websockets, pyserial), Java Android WebView, MAVLink, PX4, Leaflet, pytest + Playwright. Screenshots are from my own run of the repo\'s two-link PX4 SITL demo.']},
+ note:['Stack','JavaScript (no build), Python bridge (websockets, pyserial), Java Android WebView, MAVLink, PX4, Leaflet, pytest + Playwright. Screenshots are from my own run of the repo\'s two-link PX4 SITL demo.']},
 
 /* ---------------- 04 SWARM ---------------- */
 {id:'swarm',title:'Autonomous Swarm Rescue — Multi-Drone Search & Rescue',short:'A commander drone coordinates five X500 drones to split a search area and re-assign work when a drone fails.',
@@ -114,7 +114,7 @@ const P_ = [
   {t:'Architecture',items:['Six PX4 SITL instances in namespaces <code>/px4_1…/px4_5</code> + <code>/commander</code>','<b>Micro XRCE-DDS Agent</b> bridges every vehicle into ROS 2','A <code>swarm_commander</code> node handles arming, OFFBOARD mode, mission state and reassignment']},
   {t:'Mission state machine',am:1,items:['INITIALIZE → PRE_OFFBOARD → OFFBOARD → ARM → TAKEOFF → SEARCH','FAILURE / REDISTRIBUTE when a drone drops out → RETURN','One-script launch (<code>swarm_sim.py</code>); QGroundControl monitoring on ports 14550–14555']}
  ],
- note:['STATUS //','Active development — currently focused on reliable multi-vehicle arming and stable DDS communication. Multi-UAV command-and-control is the thread connecting this to the UAV–UGV work.']},
+ note:['Status','Active development — currently focused on reliable multi-vehicle arming and stable DDS communication. Multi-UAV command-and-control is the thread connecting this to the UAV–UGV work.']},
 
 /* ---------------- 05 SLAM ---------------- */
 {id:'slam',title:'RealSense-RTAB SLAM — GPS-Denied 3D Mapping',short:'Onboard visual-inertial SLAM on a Jetson Nano: RealSense D435i + RTAB-Map + MAVROS for UAVs.',
@@ -128,7 +128,7 @@ const P_ = [
   {t:'What I validated',am:1,items:['Camera mounting, driver bring-up, loop-closure tuning','MAVLink telemetry integration via MAVROS','Pipeline transferable straight to UAV platforms']}
  ],
  media:[{src:I+'slam/slam_terminal.jpg',cap:'Jetson Nano terminal — RGBD odometry live'},{src:I+'slam/slam_3dmap.jpg',cap:'3D cloud + loop closure (node 319)'},{src:I+'slam/slam_3dmap2.jpg',cap:'Full map with odometry track (node 322)'}],
- note:['STACK //','RealSense D435i → ROS 2 Humble → rtabmap_ros → RTAB-Map → PX4 via MAVROS, NVIDIA Jetson Nano 4 GB, Ubuntu 20.04 ARM']},
+ note:['Stack','RealSense D435i → ROS 2 Humble → rtabmap_ros → RTAB-Map → PX4 via MAVROS, NVIDIA Jetson Nano 4 GB, Ubuntu 20.04 ARM']},
 
 /* ---------------- 06 UAV HW ---------------- */
 {id:'uavhw',title:'Autonomous UAV — Physical Hardware Flight Demo',short:'Holybro X650 hovering and approaching the RHINO UGV in the VIT indoor arena, on hardware rather than in simulation.',
@@ -151,9 +151,9 @@ const P_ = [
   {t:'Training & reward shaping',items:['<b>SAC vs DDPG</b> benchmarked on identical reward structures','Shaped rewards: proximity, velocity damping, alignment error, crash penalty','Classical <b>IR-Lock baseline controller</b> as a non-learning reference']},
   {t:'Reproducibility',am:1,items:['Isolated containers for PX4 SITL, ROS 2 bridge and the RL agent (PyTorch)','Multi-process simulation orchestrated with tmux','Fixed beacon-reset and out-of-bounds bugs so episodes run cleanly end to end']}
  ],
- flow:{label:'// Docker stack',boxes:[['PX4 SITL','container 1'],['Gazebo','physics'],['ROS 2 bridge','container 2'],['MAVROS','MAVLink ↔ ROS'],['RL agent','PyTorch'],['SAC / DDPG','policy',1]]},
+ flow:{label:'Docker stack',boxes:[['PX4 SITL','container 1'],['Gazebo','physics'],['ROS 2 bridge','container 2'],['MAVROS','MAVLink ↔ ROS'],['RL agent','PyTorch'],['SAC / DDPG','policy',1]]},
  media:[{src:PJ+'rl_gazebo_full.jpg',cap:'Gazebo render of a PX4 x500 above a landing pad with an ArUco marker — recreation of the docking scene (training stack: Gazebo Classic + Iris)'}],
- note:['STACK //','Python, PyTorch, PX4 SITL, ROS 2, Gazebo, Docker Compose, SAC, DDPG']},
+ note:['Stack','Python, PyTorch, PX4 SITL, ROS 2, Gazebo, Docker Compose, SAC, DDPG']},
 
 /* ---------------- 08 AUTODOCK ---------------- */
 {id:'autodock',title:'Autonomous Docking — Fiducial State-Machine Docking',short:'ROS Noetic docking for differential-drive robots using fiducial markers, layered on top of move_base.',
@@ -164,7 +164,7 @@ const P_ = [
   {t:'Robustness',items:['<b>obstacle_observer</b> pauses docking in critical states until the path clears','Pause / cancel hooks for safe testing','Unique fiducial IDs prevent dock confusion']},
   {t:'Validation',am:1,items:['MockRobot + MockCharger simulation','Randomised smoke test (<code>dock_sim_test.py -c 10</code>)','TurtleBot3 front-dock and full nav-stack demos, Ubuntu 20.04 / Noetic']}
  ],
- flow:{label:'// Docking state machine',boxes:[['Goal action','AutoDocking'],['Fiducial detect','marker pose'],['PREDOCK','approach pose'],['STEER_DOCK','servo to marker'],['PARALLEL_CORRECTION','align heading'],['DOCKED','Trigger → charger',1]]}},
+ flow:{label:'Docking state machine',boxes:[['Goal action','AutoDocking'],['Fiducial detect','marker pose'],['PREDOCK','approach pose'],['STEER_DOCK','servo to marker'],['PARALLEL_CORRECTION','align heading'],['DOCKED','Trigger → charger',1]]}},
 
 /* ---------------- 09 MINE ---------------- */
 {id:'mine',title:'Autonomous / Manual Mine Mapping Robot',short:'Manual teleop + SLAM, assisted avoidance and frontier-based autonomous exploration in a custom underground mine world.',
@@ -187,12 +187,12 @@ const P_ = [
   {t:'Stages',items:['<b>1 Masking</b> — YOLO detects dynamic classes, Mask R-CNN gives pixel masks','<b>2 Matching</b> — SuperPoint keypoints + SuperGlue GNN matching, RANSAC verification','<b>3 Pose</b> — essential-matrix decomposition, scale approximation, accumulated trajectory']},
   {t:'Evaluation & use',am:1,items:['KITTI dynamic sequences 05, 09, 10','Masked pipeline keeps a coherent trajectory where ORB-SLAM2 jumps','Designed as secondary odometry when GPS and stereo depth fail on a UAV']}
  ],
- flow:{label:'// Pipeline',boxes:[['Frame','monocular'],['YOLO','detect'],['Mask R-CNN','segment'],['Masked frame','static only',1],['SuperPoint + SuperGlue','match'],['6-DoF pose','trajectory']]},
+ flow:{label:'Pipeline',boxes:[['Frame','monocular'],['YOLO','detect'],['Mask R-CNN','segment'],['Masked frame','static only',1],['SuperPoint + SuperGlue','match'],['6-DoF pose','trajectory']]},
  media:[
   {src:PJ+'vo_masking.jpg',cap:'Dynamic masking: original frame vs frame with movers removed'},
   {src:PJ+'vo_trajectory.jpg',light:1,cap:'LoFTR trajectory vs ground truth — ATE 0.050 m (GT depth), 0.080 m (ZoeDepth)'},
   {src:PJ+'vo_3d.jpg',light:1,cap:'Trajectory from original vs masked video (3D)'}],
- note:['SOURCE //','All three images are outputs saved in the repo notebooks (experiments/).']},
+ note:['Images','All three images are outputs saved in the repo notebooks (experiments/).']},
 
 /* ---------------- 11 CODE OPTIMIZER ---------------- */
 {id:'codeopt',title:'Code Optimizer AI — Makeathon Winner',short:'AST-powered multi-language code optimizer with live suggestions. 1st place among 40+ teams, led to an L&T internship offer.',
@@ -212,7 +212,7 @@ media:[{src:PJ+'codeopt_ui.jpg',cap:'The Refyne AI / Code Optimizer interface fr
  links:[{l:'GitHub repository',u:GH+'EVA-Empathetic-Voice-Assistant-for-Elderly-Healthcare',pri:1}],
  cards:[{t:'Design',items:['<b>Offline-first</b> — Whisper + TTS run locally','Modular pipeline: asr, memory, ingest, llm, tts','Persistent JSON memory: vitals, conditions, medications, query log']},{t:'Safety',am:1,items:['No diagnoses; safety over conversational continuity','High-risk vitals → advise doctor / caregiver / emergency services']}],
  media:[{src:PJ+'eva_output.jpg',cap:'Notebook output: DOCX record parsed to JSON, then a voice reply (patient name redacted)'}],
- flow:{label:'// Voice pipeline',boxes:[['Mic','PyAudio'],['Whisper STT','offline'],['Memory','JSON'],['Medical LLM','contextual'],['TTS','slow & calm'],['Voice reply','',1]]}},
+ flow:{label:'Voice pipeline',boxes:[['Mic','PyAudio'],['Whisper STT','offline'],['Memory','JSON'],['Medical LLM','contextual'],['TTS','slow & calm'],['Voice reply','',1]]}},
 
 /* ---------------- 13 IPL RAG ---------------- */
 {id:'ipl',title:'IPL Agentic RAG System',short:'Hand-built ReAct agent with FAISS search, Pandas analytics and live web search — no agent framework.',
@@ -246,79 +246,46 @@ media:[{src:PJ+'skill_ui.jpg',cap:'SkillSwap landing page (local run)'}]},
 media:[{src:PJ+'g2048_game.jpg',cap:'Mid-game after scripted arrow-key moves: score 184, 32 tile (local run)'}]}
 ];
 
+
 const byId=Object.fromEntries(P_.map(p=>[p.id,p]));
 /* keep old deep links (projects.html#p1 …) working */
 Object.entries({p1:'slam',p2:'uavhw','mine-project':'mine',p3:'rl',p4:'autodock',p5:'monovo',p6:'codeopt',p7:'eva',p8:'ipl'}).forEach(([k,v])=>byId[k]=byId[v]);
 
-/* old deep-link aliases and projects without their own image reuse a related one */
-const BGMAP={p1:'slam',p2:'uavhw','mine-project':'mine',p3:'rl',p4:'autodock',p5:'monovo',p6:'codeopt',p7:'eva',p8:'ipl'};
 const CAT={uav:'UAV',ugv:'UGV','air-ground':'Air–Ground',perception:'Perception',ai:'AI/ML',software:'Software'};
 const stCls={hw:'st-hw',sim:'st-sim',wip:'st-wip','':'st-win'};
-const num=p=>String(P_.indexOf(p)+1).padStart(2,'0');
-const playBtn=l=>`<button class="ov" aria-label="${l}"><span class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="5,3 19,12 5,21"/></svg></span><span class="lbl">${l}</span></button>`;
+const href=id=>`project.html?id=${id}`;
+const coverOf=p=>p.thumb||`assets/img/bg/p_${p.id}.webp`;
+const splitTitle=t=>{const i=t.indexOf(' — ');return i>0?[t.slice(0,i),t.slice(i+3)]:[t,'']};
+const playBtn=l=>`<button class="ov" aria-label="${l}" data-cursor="Play"><span class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="5,3 19,12 5,21"/></svg></span><span class="lbl">${l}</span></button>`;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 
 function card(p){
   const th=p.thumb?`<img src="${p.thumb}" alt="" loading="lazy" class="h-full w-full object-cover ${p.thumbPos||''}"/>`
     :`<div class="flex h-full w-full items-center justify-center p-8"><div class="h-full w-3/5 [&>svg]:h-full [&>svg]:w-full">${ART[p.art]||''}</div></div>`;
-  return `<button class="pcard group reveal text-left ${p.feat?'md:col-span-2':''}" data-id="${p.id}" data-cat="${p.cat.join(' ')}" aria-label="Open ${p.title}">
+  return `<a class="pcard group reveal block text-left ${p.feat?'md:col-span-2':''}" href="${href(p.id)}" data-id="${p.id}" data-cat="${p.cat.join(' ')}" data-cursor="Open">
     <div class="pc-media relative overflow-hidden bg-surface ${p.feat?'aspect-[16/10] md:aspect-[21/9]':'aspect-[16/10]'}">${th}</div>
     <div class="mt-4 flex items-baseline justify-between gap-4 font-mono text-[10px] uppercase tracking-[.18em] text-dim"><span>${p.cat.map(c=>CAT[c]).join(', ')}</span>${p.pill?`<span class="st ${stCls[p.status||'']}">${p.pill}</span>`:''}</div>
     <h3 class="mt-2 font-display text-[1.12rem] font-semibold leading-snug tracking-[-.015em] transition-colors group-hover:text-ice">${p.title}</h3>
     <p class="mt-2 max-w-xl text-sm leading-relaxed text-dim">${p.short}</p>
-    <p class="mt-3 font-mono text-[10px] uppercase tracking-[.1em] text-dim/70">${p.tags.slice(0,4).join(' / ')}</p></button>`;
+    <p class="mt-3 font-mono text-[10px] uppercase tracking-[.1em] text-dim/70">${p.tags.slice(0,4).join(' / ')}</p></a>`;
 }
 
-function drawerHTML(p){
-  const metrics=p.metrics?`<dl class="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-ink/10 pt-6 md:grid-cols-4">${p.metrics.map(m=>`<div><dt class="font-display text-[clamp(1.5rem,2.4vw,2.1rem)] font-semibold leading-none">${m.v}${m.u?`<span class="ml-1 font-mono text-[11px] font-medium text-dim">${m.u}</span>`:''}</dt><dd class="mt-2 font-mono text-[10px] uppercase leading-snug tracking-[.1em] text-dim">${m.k}</dd></div>`).join('')}</dl>`:'';
-  const video=p.video?`<div class="mt-10"><div class="vf"><span class="rec">${p.video.sim?'Simulation':'Hardware'}</span>
-    <video preload="none" playsinline loop muted poster="${p.video.poster}"><source src="${p.video.src}"/></video><div class="bar"></div>${playBtn(p.video.label)}</div>
-    <p class="fig-cap">${p.video.cap}</p></div>`:'';
-  const flow=p.flow?`<div class="mt-10 border-t border-ink/10 pt-6"><p class="font-mono text-[11px] uppercase tracking-[.16em] text-ice">${p.flow.label.replace('// ','')}</p><p class="mt-4 font-mono text-[12px] leading-8 text-dim">${p.flow.boxes.map((b,k)=>`${k?'<span class="px-2 text-ice">→</span>':''}<span class="${b[2]?'text-fg':''}">${b[0]}${b[1]?` <span class="text-dim/60">(${b[1]})</span>`:''}</span>`).join('')}</p></div>`:'';
-  const cards=p.cards?`<div class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">${p.cards.map(c=>`<div class="border-t border-ink/10 pt-4"><h4 class="mb-3 font-mono text-[11px] font-medium uppercase tracking-[.14em] ${c.am?'text-ice':'text-steel'}">${c.t}</h4><ul class="bul">${c.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('')}</div>`:'';
-  const media=p.media?`<div class="mt-12 border-t border-ink/10 pt-6"><p class="font-mono text-[11px] uppercase tracking-[.16em] text-dim">Output and gallery, click to enlarge</p><div class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">${p.media.map(m=>`<button class="shot ${m.light?'light':''}" data-zoom="${m.src}" data-cap="${m.cap}"><img src="${m.src}" alt="${m.cap}" decoding="async"/><span class="cap">${m.cap}</span></button>`).join('')}</div></div>`:'';
-  const links=p.links&&p.links.length?`<div class="mt-7 flex flex-wrap gap-3">${p.links.map(l=>`<a class="btn ${l.pri?'btn-ice':'btn-line'}" href="${l.u}" target="_blank" rel="noopener">${l.l}</a>`).join('')}</div>`:'';
-  const note=p.note?`<p class="mt-12 border-t border-ink/10 pt-5 font-mono text-[11px] leading-relaxed text-dim"><span class="text-ice">${p.note[0]}</span> ${p.note[1]}</p>`:'';
-  return `<div class="p-6 md:p-10">
-    <div class="mb-8 flex items-start justify-between gap-4"><div class="flex flex-wrap items-center gap-4 font-mono text-[11px] uppercase tracking-[.18em] text-dim"><span>Case file</span>${p.pill?`<span class="st ${stCls[p.status||'']}">${p.pill}</span>`:''}</div>
-      <button class="dclose btn btn-line shrink-0 !px-4 !py-2" aria-label="Close case file">Close ✕</button></div>
-    <h2 id="dtitle" class="font-display text-[clamp(1.6rem,3.2vw,2.5rem)] font-semibold leading-[1.1] tracking-[-.025em]">${p.title}</h2>
-    <p class="mt-4 font-mono text-[11px] uppercase tracking-[.1em] text-steel">${p.sub}</p>
-    <p class="mt-4 font-mono text-[10px] uppercase tracking-[.1em] text-dim/80">${p.tags.join(' / ')}</p>
-    <p class="lead mt-7 max-w-3xl text-[1.02rem] leading-relaxed text-dim">${p.lead}</p>${links}${video}${metrics}${flow}${cards}${media}${note}</div>`;
+/* The clicked image carries a view-transition name, so the browser morphs it into the cover of the case page. */
+const VT='case-img';
+function nameForMorph(el){
+  document.querySelectorAll('.vt-on').forEach(e=>{e.style.viewTransitionName='';e.classList.remove('vt-on')});
+  if(el&&!reduce){el.style.viewTransitionName=VT;el.classList.add('vt-on')}
 }
-
-/* drawer plumbing */
-let back;
-function ensureDrawer(){
-  if(back)return back;
-  back=document.createElement('div');back.className='drawer-back';back.setAttribute('role','dialog');back.setAttribute('aria-modal','true');back.setAttribute('aria-labelledby','dtitle');
-  back.innerHTML='<div class="drawer"></div>';document.body.appendChild(back);
-  back.addEventListener('click',e=>{if(e.target===back||e.target.closest('.dclose'))closeProject()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&back.classList.contains('open')&&!document.querySelector('.lb.open'))closeProject()});
-  return back;
-}
-let lastFocus=null;
-function openProject(id,push=true){
-  const p=byId[id];if(!p)return;ensureDrawer();lastFocus=document.activeElement;
-  const d=back.querySelector('.drawer');
-  const bgUrl=new URL(`assets/img/bg/p_${(BGMAP[p.id]||p.id)}.webp`,document.baseURI).href;
-  d.innerHTML=`<div class="dbg" style="background-image:url(${bgUrl})"></div><div class="dbody">${drawerHTML(p)}</div>`;d.scrollTop=0;
-  const bgi=new Image();bgi.onload=bgi.onerror=()=>{const el=d.querySelector('.dbg');if(el)el.classList.add('ready')};bgi.src=bgUrl;
-  back.classList.add('open');document.body.style.overflow='hidden';
-  window.initVideos&&initVideos(d);d.querySelector('.dclose').focus();
-  if(push)history.replaceState(null,'','#'+p.id);
-}
-function closeProject(){
-  if(!back)return;window.pauseAllVideos&&pauseAllVideos(back);back.classList.remove('open');document.body.style.overflow='';
-  history.replaceState(null,'',location.pathname+location.search);if(lastFocus&&lastFocus.focus)lastFocus.focus();
-}
-window.openProject=openProject;
-
+addEventListener('pageshow',()=>nameForMorph(null));
 document.addEventListener('click',e=>{
-  const c=e.target.closest('.pcard');if(c){openProject(c.dataset.id);return}
-  const o=e.target.closest('[data-open]');if(o){e.preventDefault();openProject(o.dataset.open)}
+  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+  const c=e.target.closest('.pcard');if(c){nameForMorph(c.querySelector('.pc-media'));return}
+  const n=e.target.closest('.nx-card');if(n){nameForMorph(n.querySelector('.nx-img'));return}
+  const o=e.target.closest('[data-open]');if(o){e.preventDefault();location.href=href(o.dataset.open)}
 });
 
+/* ---------------- grids (index.html featured, projects.html all) ---------------- */
 function mount(){
   document.querySelectorAll('[data-grid]').forEach(g=>{
     const ids=g.dataset.grid==='all'?P_.map(p=>p.id):g.dataset.grid.split(',');
@@ -331,16 +298,175 @@ function mount(){
     const grid=document.querySelector('[data-grid]'),cnt=document.getElementById('fcount'),feat=(grid.dataset.feat||'').split(',');
     const apply=f=>{let n=0;grid.querySelectorAll('.pcard').forEach(c=>{const ok=f==='all'||c.dataset.cat.split(' ').includes(f);c.classList.toggle('hide',!ok);if(ok)n++;
       c.classList.toggle('md:col-span-2',f==='all'&&feat.includes(c.dataset.id))});
-      cnt.textContent=String(n).padStart(2,'0')+' / '+P_.length;
+      cnt.textContent=n+' of '+P_.length;
       fb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f))};
     fb.addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b)apply(b.dataset.f)});
     apply('all');
   }
-  if(location.hash&&byId[location.hash.slice(1)])openProject(location.hash.slice(1),false);
 }
-mount();
-(window.requestIdleCallback||setTimeout)(()=>P_.forEach(p=>{const i=new Image();i.src=new URL(`assets/img/bg/p_${p.id}.webp`,document.baseURI).href;
-  (p.media||[]).slice(0,3).forEach(m=>{const g=new Image();g.src=m.src})}),{timeout:2500});
-document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('.pcard');if(c&&!c.dataset.warm){c.dataset.warm=1;const i=new Image();i.src=new URL(`assets/img/bg/p_${c.dataset.id}.webp`,document.baseURI).href}});
-addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(byId[id])openProject(id,false)});
+
+/* ---------------- case page ---------------- */
+function words(s,start=0){let i=start;
+  return s.split(' ').map(w=>`<span class="w">${[...w].map(c=>`<span class="chr" style="--i:${i++}">${c==='&'?'&amp;':c}</span>`).join('')}</span>`).join(' ')}
+
+function figures(p){
+  if(!p.metrics)return'';
+  return `<dl class="cs-figs">${p.metrics.map(m=>{
+    const n=/^\d+(\.\d+)?$/.test(m.v);const dec=n&&m.v.includes('.')?m.v.split('.')[1].length:0;
+    return `<div><dt>${m.k}</dt><dd>${n?`<span class="count" data-to="${m.v}" data-dec="${dec}">${m.v}</span>`:m.v}${m.u?`<small>${m.u}</small>`:''}</dd></div>`}).join('')}</dl>`;
+}
+
+function facts(p){
+  const note=p.note||[];const rows=[['Context',p.sub]];
+  rows.push(['Status',(p.pill||'Complete')+(note[0]==='Status'?`. ${note[1]}`:'')]);
+  rows.push(['Field',p.cat.map(c=>CAT[c]).join(', ')]);
+  rows.push(['Stack',note[0]==='Stack'?note[1]:p.tags.join(', ')]);
+  if(note[0]==='Images')rows.push(['Images',note[1]]);
+  return `<dl class="cs-facts">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+}
+
+function flowHTML(p){
+  return `<div class="flow" data-flow><svg class="flow-svg" aria-hidden="true"><path class="flow-base"/><path class="flow-live"/><circle class="flow-pkt" r="4.5"/></svg>
+    <div class="flow-nodes" role="list">${p.flow.boxes.map(b=>`<div class="fn ${b[2]?'hi':''}" role="listitem"><b>${b[0]}</b>${b[1]?`<span>${b[1]}</span>`:''}</div>`).join('')}</div></div>`;
+}
+
+function galleryHTML(p){
+  const m=p.media;
+  if(m.length===1)return `<figure class="cs-one ${m[0].light?'light':''}"><button data-zoom="${m[0].src}" data-cap="${m[0].cap}" data-cursor="Zoom"><img src="${m[0].src}" alt="${m[0].cap}" loading="lazy" decoding="async"/></button><figcaption>${m[0].cap}</figcaption></figure>`;
+  return `<div class="fs" data-fs tabindex="0" aria-label="Gallery, scroll sideways">${m.map(x=>`<figure class="fs-item ${x.light?'light':''}"><button data-zoom="${x.src}" data-cap="${x.cap}" data-cursor="Drag"><img src="${x.src}" alt="${x.cap}" loading="lazy" decoding="async" draggable="false"/></button><figcaption>${x.cap}</figcaption></figure>`).join('')}</div>
+    <div class="fs-ctl"><button type="button" data-step="-1">Previous</button><div class="fs-bar"><i></i></div><button type="button" data-step="1">Next</button></div>`;
+}
+
+function renderCase(root){
+  const q=new URLSearchParams(location.search);
+  const p=byId[q.get('id')||location.hash.slice(1)];
+  const head=root.querySelector('#cs-head'),cover=root.querySelector('#cs-cover'),body=root.querySelector('#cs-body'),next=root.querySelector('#cs-next');
+  if(!p){
+    head.innerHTML=`<div class="wrap"><h1 class="cs-title">No project here</h1><p class="cs-short">That link does not match a project. The full list is one click away.</p><p class="mt-10"><a class="btn btn-ice" href="projects.html">All projects</a></p></div>`;
+    cover.remove();body.remove();next.remove();return null;
+  }
+  if(p.id!==q.get('id'))history.replaceState(null,'',href(p.id));
+  const i=P_.indexOf(p),nx=P_[(i+1)%P_.length],pv=P_[(i-1+P_.length)%P_.length];
+  const [main,subt]=splitTitle(p.title);
+  document.title=`${main} — Karthikeyan Manimaran`;
+  const md=document.querySelector('meta[name=description]');if(md)md.setAttribute('content',p.short);
+
+  head.innerHTML=`<div class="wrap">
+    <h1 class="cs-title" aria-label="${p.title.replace(/"/g,'&quot;')}"><span class="cs-split" aria-hidden="true">${words(main)}</span>${subt?`<span class="cs-subt" aria-hidden="true">${subt}</span>`:''}</h1>
+    <p class="cs-short">${p.short}</p></div>`;
+
+  cover.innerHTML=`<div class="cv-pin"><figure class="cv-frame"><img src="${coverOf(p)}" alt="${main}" class="${p.thumbPos||''}" fetchpriority="high"/></figure></div>`;
+
+  const secs=[['overview','Overview']];
+  if(p.video)secs.push(['footage','Footage']);
+  if(p.flow)secs.push(['architecture','Architecture']);
+  if(p.cards)secs.push(['engineering','Engineering']);
+  if(p.media)secs.push(['gallery','Gallery']);
+  const links=p.links&&p.links.length?`<p class="cs-links">${p.links.map(l=>`<a class="btn ${l.pri?'btn-ice':'btn-line'}" href="${l.u}" target="_blank" rel="noopener">${l.l}</a>`).join('')}</p>`:'';
+
+  body.innerHTML=`<div class="wrap cs-grid">
+    <nav class="cs-toc" aria-label="On this page"><span class="toc-line" aria-hidden="true"><i></i></span>${secs.map(([id,t])=>`<a href="#${id}">${t}</a>`).join('')}</nav>
+    <div class="cs-main">
+      <section id="overview" class="cs-sec"><h2 class="cs-h">Overview</h2><p class="cs-lead">${p.lead}</p>${links}${figures(p)}${facts(p)}</section>
+      ${p.video?`<section id="footage" class="cs-sec"><h2 class="cs-h">Footage</h2><div class="vf"><span class="rec">${p.video.sim?'Simulation':'Hardware'}</span>
+        <video preload="none" playsinline loop muted poster="${p.video.poster}"><source src="${p.video.src}"/></video><div class="bar"></div>${playBtn(p.video.label)}</div><p class="fig-cap">${p.video.cap}</p></section>`:''}
+      ${p.flow?`<section id="architecture" class="cs-sec"><h2 class="cs-h">Architecture</h2><p class="cs-note">${p.flow.label}. Scroll to send a signal through it.</p>${flowHTML(p)}</section>`:''}
+      ${p.cards?`<section id="engineering" class="cs-sec"><h2 class="cs-h">Engineering</h2><div class="eng">${p.cards.map(c=>`<article><h3>${c.t}</h3><ul class="bul">${c.items.map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('')}</div></section>`:''}
+      ${p.media?`<section id="gallery" class="cs-sec"><h2 class="cs-h">Gallery</h2><p class="cs-note">${p.media.length>1?'Drag or scroll sideways. Click any image to enlarge it.':'Click the image to enlarge it.'}</p>${galleryHTML(p)}</section>`:''}
+    </div></div>`;
+
+  const [nm,ns]=splitTitle(nx.title);
+  next.innerHTML=`<div class="wrap">
+    <p class="nx-nav"><a class="link" href="projects.html">All projects</a><a class="link" href="${href(pv.id)}">Previous: ${splitTitle(pv.title)[0]}</a></p>
+    <a class="nx-card" href="${href(nx.id)}" data-cursor="Next">
+      <span class="nx-k">Next project</span>
+      <span class="nx-t">${nm}</span>
+      <span class="nx-s">${ns||nx.short}</span>
+      <span class="nx-img"><img src="${coverOf(nx)}" alt="" loading="lazy" class="${nx.thumbPos||''}"/></span>
+    </a></div>`;
+  window.initVideos&&initVideos(body);
+  return p;
+}
+
+function caseMotion(root){
+  const pin=root.querySelector('.cv-pin'),cv=root.querySelector('#cs-cover');
+  const toc=root.querySelector('.cs-toc'),tocLinks=toc?[...toc.querySelectorAll('a')]:[],tocFill=toc&&toc.querySelector('.toc-line i');
+  const main=root.querySelector('.cs-main'),secs=[...root.querySelectorAll('.cs-sec')];
+  const flow=root.querySelector('[data-flow]'),fs=root.querySelector('[data-fs]'),nxImg=root.querySelector('.nx-img');
+  const desk=()=>innerWidth>=1024;
+
+  /* architecture: lay the nodes out in a snake, then draw one path through their centres */
+  let F=null;
+  function layoutFlow(){
+    if(!flow)return;
+    const nodes=[...flow.querySelectorAll('.fn')],cols=innerWidth>=768?3:1;
+    nodes.forEach((n,k)=>{const r=Math.floor(k/cols),c=k%cols;n.style.gridRow=r+1;n.style.gridColumn=(r%2?cols-c:c+1)});
+    const fr=flow.getBoundingClientRect(),svg=flow.querySelector('svg');
+    svg.setAttribute('viewBox',`0 0 ${fr.width} ${fr.height}`);
+    const pts=nodes.map(n=>{const r=n.getBoundingClientRect();return[r.left-fr.left+r.width/2,r.top-fr.top+r.height/2]});
+    const d='M'+pts.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join(' L');
+    const base=svg.querySelector('.flow-base'),live=svg.querySelector('.flow-live');
+    base.setAttribute('d',d);live.setAttribute('d',d);
+    const len=live.getTotalLength();let acc=0;const dist=pts.map((q,k)=>k?(acc+=Math.hypot(q[0]-pts[k-1][0],q[1]-pts[k-1][1])):0);
+    live.style.strokeDasharray=len;F={nodes,len,dist,live,pkt:svg.querySelector('.flow-pkt')};
+  }
+
+  /* gallery: the strip runs past the column to the window edge; drag with the mouse */
+  function layoutStrip(){
+    if(!fs)return;
+    fs.style.marginRight='';fs.style.paddingRight='';
+    const gap=document.documentElement.clientWidth-fs.getBoundingClientRect().right;
+    fs.style.marginRight=-gap+'px';fs.style.paddingRight=gap+'px';
+  }
+  if(fs){
+    const bar=root.querySelector('.fs-bar i');
+    const upd=()=>{const m=fs.scrollWidth-fs.clientWidth;bar.style.transform=`scaleX(${m>0?(.08+.92*fs.scrollLeft/m).toFixed(3):1})`};
+    fs.addEventListener('scroll',upd,{passive:true});
+    fs.querySelectorAll('img').forEach(im=>im.addEventListener('load',upd));addEventListener('resize',upd);
+    root.querySelectorAll('.fs-ctl [data-step]').forEach(b=>b.addEventListener('click',()=>fs.scrollBy({left:+b.dataset.step*fs.clientWidth*.7,behavior:reduce?'auto':'smooth'})));
+    let down=null,moved=0;
+    fs.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down={x:e.clientX,s:fs.scrollLeft};moved=0;fs.classList.add('drag')});
+    addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;moved=Math.max(moved,Math.abs(dx));fs.scrollLeft=down.s-dx});
+    addEventListener('pointerup',()=>{if(!down)return;down=null;fs.classList.remove('drag')});
+    fs.addEventListener('click',e=>{if(moved>6){e.stopPropagation();e.preventDefault();moved=0}},true);
+    upd();
+  }
+
+  const layout=()=>{layoutFlow();layoutStrip()};
+  layout();addEventListener('resize',layout);
+  if(document.fonts)document.fonts.ready.then(layout);
+  addEventListener('load',layout);
+
+  function frame(now){
+    requestAnimationFrame(frame);
+    const vh=innerHeight;
+    // cover: the framed image opens up to the full window as the page scrolls
+    if(pin){const r=cv.getBoundingClientRect();
+      if(r.bottom>0&&r.top<vh){const p=reduce?1:desk()?clamp(-r.top/Math.max(1,r.height-vh)):clamp((vh-r.top)/(vh*1.1));
+        pin.style.setProperty('--p',(1-Math.pow(1-p,2)).toFixed(4))}}
+    // contents rail
+    if(toc&&desk()){const mr=main.getBoundingClientRect();
+      tocFill.style.transform=`scaleY(${clamp((vh*.4-mr.top)/mr.height).toFixed(4)})`;
+      let a=0;secs.forEach((s,k)=>{if(s.getBoundingClientRect().top<vh*.4)a=k});
+      tocLinks.forEach((l,k)=>l.classList.toggle('on',k===a))}
+    // architecture: the trace draws itself and lights each block it reaches, then a packet keeps looping
+    if(F){const r=flow.getBoundingClientRect();
+      if(r.top<vh&&r.bottom>0){const fp=reduce?1:clamp((vh*.9-r.top)/(vh*.55+r.height*.5)),at=fp*F.len;
+        F.live.style.strokeDashoffset=(F.len-at).toFixed(1);
+        F.nodes.forEach((n,k)=>n.classList.toggle('lit',F.dist[k]<=at+1));
+        if(!reduce){const s=fp>=1?((now/1000)*.18%1)*F.len:at,pt=F.live.getPointAtLength(s);
+          F.pkt.setAttribute('cx',pt.x.toFixed(1));F.pkt.setAttribute('cy',pt.y.toFixed(1));F.pkt.style.opacity=fp>0?1:0}}}
+    // next project: its cover is already opening as you reach the end
+    if(nxImg){const r=nxImg.getBoundingClientRect();if(r.top<vh&&r.bottom>0){const p=reduce?1:clamp((vh-r.top)/(vh*.8));nxImg.style.setProperty('--q',p.toFixed(4))}}
+  }
+  requestAnimationFrame(frame);
+}
+
+const caseRoot=document.getElementById('case');
+if(caseRoot){if(renderCase(caseRoot))caseMotion(caseRoot)}
+else{
+  /* old drawer links (projects.html#capstone) now go to the project's own page */
+  const h=location.hash.slice(1);if(h&&byId[h]&&!document.getElementById(h)){location.replace(href(byId[h].id));return}
+  mount();
+}
 })();
