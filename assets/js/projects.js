@@ -84,6 +84,27 @@ const P_ = [
   {src:PJ+'terrain_lidar.jpg',cap:'Merged LiDAR terrain cloud (vertical scale ×7)'}],
  note:['STATUS //','Simulation complete and published; hardware capture + stitching integration in progress. Images are outputs of the pipeline from my own runs.']},
 
+/* ---------------- 04 DUALLINK GCS ---------------- */
+{id:'duallink',title:'DualLink GCS — Dual-Link Ground Control Station',short:'Browser + Android ground control station that talks MAVLink over Wi-Fi and the RC radio at once, and fails over between them automatically.',
+ sub:'Pixhawk 6X (PX4 1.17) · Jetson Orin Nano · Skydroid H12 · Nov 2026',cat:['uav','software'],status:'hw',pill:'Hardware-tested',accent:'t',thumb:PJ+'duallink_fly.jpg',thumbPos:'object-top',
+ tags:['MAVLink','PX4','JavaScript','Python','WebSocket','Android','Jetson Orin Nano','Skydroid H12'],
+ lead:`A complete ground control station in the style of QGroundControl / Mission Planner that runs <em>in any browser or as an Android app</em> and speaks MAVLink directly. It uses <em>two links to the same drone at once</em> — the companion computer's Wi-Fi and the RC handset's own telemetry radio — tracks the health and round trip of each, and <em>switches between them automatically</em>. No cloud, no internet in the field, nothing to configure by IP address.`,
+ links:[{l:'GitHub repository',u:GH+'DualLink-GCS',pri:1},{l:'Android app (APK)',u:GH+'DualLink-GCS/releases/latest/download/DualLink-GCS.apk'}],
+ metrics:[{v:'4',u:'ms',k:'Wi-Fi round trip, median'},{v:'26–29',u:'ms',k:'radio round trip @ 2 Mbaud'},{v:'4',u:'s',k:'1,143 parameters over radio'},{v:'76',k:'automated tests'}],
+ cards:[
+  {t:'How the dual link works',items:['<b>One Python bridge</b> per link end relays raw MAVLink ↔ WebSocket: on the Jetson Orin Nano (Wi-Fi) and in Termux on the Skydroid H12 handset (radio, <code>/dev/ttyHS0</code> @ 4 Mbaud)','Per-link health from heartbeats, sequence-gap loss and a <b>TIMESYNC round trip</b> through the autopilot','<b>Primary = healthiest link with the best priority</b>, unless its round trip stays above 150 ms; failover is immediate, switching back waits 3 s (no flapping)','<b>Zero configuration:</b> bridges and GCS find each other by UDP broadcast — no IP address typed anywhere']},
+  {t:'Ground control features',am:1,items:['<b>Fly:</b> live satellite map, PFD, slide-to-confirm arm / takeoff / RTL / tap-to-go, emergency kill behind typed confirmation','<b>Plan:</b> mission editor for any MAV_CMD, survey tool with GSD and overlaps, geofence and rally points, QGC <code>.plan</code> / Mission Planner import-export','<b>Setup &amp; Params:</b> calibrations, live radio at 20 Hz, motor test; 1,100+ PX4 parameters with QGC-identical option lists read from the autopilot\'s own metadata over MAVLink FTP','<b>Analyze:</b> MAVLink inspector, plotter, nsh console, onboard log download, .tlog recording']},
+  {t:'Engineering',items:['<b>MAVLink codec in JavaScript</b>, generated from the official XML and cross-checked against pymavlink on 276 messages','No build step; every script verified to parse as ES2018 so it runs in the H12\'s <b>Chrome 66</b> WebView','<b>Android app</b> (Java WebView): starts the handset radio bridge, turns Wi-Fi power saving off (it adds 100–600 ms per packet)','Map tiles cached through the bridge for <b>offline use</b> in the field']},
+  {t:'Verified — honest version',am:1,items:['<b>Real hardware:</b> Pixhawk 6X + Jetson Orin Nano + Skydroid H12 — both links live in the app with automatic switching, full parameter download and writes, autostart after reboot','<b>PX4 SITL in headless Chrome:</b> Wi-Fi bridge killed in flight → failover to radio → RTL and landing over radio → switch back','Not yet: a full outdoor flight on the reference build, and ArduPilot hardware (plugin follows its documented behaviour)']}
+ ],
+ flow:{label:'// Two links, one vehicle',boxes:[['Pixhawk 6X','PX4 1.17'],['Wi-Fi + 2.4 GHz RF','two MAVLink paths'],['Link bridges','serial ↔ WebSocket'],['Link manager','health · RTT · failover'],['MAVLink codec','JavaScript'],['DualLink GCS','browser / Android',1]]},
+ media:[
+  {src:PJ+'duallink_fly.jpg',cap:'Fly view: radio and Wi-Fi links both live (toolbar), map, PFD and telemetry'},
+  {src:PJ+'duallink_links.jpg',cap:'Settings → Links: both bridges found automatically, Wi-Fi primary'},
+  {src:PJ+'duallink_failover.jpg',cap:'Wi-Fi bridge stopped: the radio link takes over as primary'},
+  {src:PJ+'duallink_params.jpg',cap:'Params: 956 parameters loaded in 1.0 s with descriptions from the vehicle'}],
+ note:['STACK //','JavaScript (no build) · Python bridge (websockets, pyserial) · Java Android WebView · MAVLink · PX4 · Leaflet · pytest + Playwright. Screenshots are from my own run of the repo\'s two-link PX4 SITL demo.']},
+
 /* ---------------- 04 SWARM ---------------- */
 {id:'swarm',title:'Autonomous Swarm Rescue — Multi-Drone Search & Rescue',short:'A commander drone coordinates five X500 drones to split a search area and re-assign work when a drone fails.',
  sub:'PX4 · Gazebo · ROS 2 Humble · Micro XRCE-DDS',cat:['uav'],status:'wip',pill:'In development',accent:'a',thumb:I+'bg/p_swarm.webp',tags:['PX4 SITL','Gazebo','ROS 2 Humble','XRCE-DDS','px4_msgs','Python'],
@@ -237,7 +258,7 @@ const num=p=>String(P_.indexOf(p)+1).padStart(2,'0');
 const playBtn=l=>`<button class="ov" aria-label="${l}"><span class="ring"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="5,3 19,12 5,21"/></svg></span><span class="lbl">${l}</span></button>`;
 
 function card(p){
-  const th=p.thumb?`<img src="${p.thumb}" alt="" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"/>`
+  const th=p.thumb?`<img src="${p.thumb}" alt="" loading="lazy" class="h-full w-full object-cover ${p.thumbPos||''} transition duration-700 group-hover:scale-[1.04]"/>`
     :`<div class="flex h-full w-full items-center justify-center p-8"><div class="h-full w-3/5 [&>svg]:h-full [&>svg]:w-full">${ART[p.art]||''}</div></div>`;
   return `<button class="pcard group reveal text-left ${p.feat?'md:col-span-2':''}" data-id="${p.id}" data-cat="${p.cat.join(' ')}" aria-label="Open ${p.title}">
     <div class="relative overflow-hidden rounded-[4px] bg-surface ${p.feat?'aspect-[16/10] md:aspect-[21/9]':'aspect-[16/10]'}">${th}</div>
